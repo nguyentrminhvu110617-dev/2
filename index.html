@@ -33,7 +33,7 @@ function draw(){
 let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65cfff');sky.addColorStop(1,'#e3faff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 for(let i=0;i<5;i++){let x=(i*115+25-frame*.35%575+575)%575,y=105+(i%3)*65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-7,24,0,7);ctx.arc(x+45,y,17,0,7);ctx.fill()}
 ctx.fillStyle='#78c96b';ctx.fillRect(0,H-55,W,55);ctx.fillStyle='#4caa50';ctx.fillRect(0,H-55,W,8);ctx.fillStyle='#a5df7a';for(let i=0;i<18;i++){let gx=(i*31-frame*1.8%31+420)%420;ctx.beginPath();ctx.ellipse(gx,H-20,5,11,-.5,0,7);ctx.fill();}
-for(const p of pipes)drawPipe(p);
+for(let i=0;i<pipes.length;i++){drawPipe(pipes[i]);}
 for(const q of particles){ctx.globalAlpha=Math.max(0,q.life/18);ctx.fillStyle='#fff3a6';ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill();ctx.globalAlpha=1;}
 // bóng mềm dưới gà
 ctx.fillStyle='#397b9930';ctx.beginPath();ctx.ellipse(chicken.x+3,H-64,22,5,0,0,7);ctx.fill();

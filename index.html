@@ -33,7 +33,10 @@ function draw(){
 let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65cfff');sky.addColorStop(1,'#e3faff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 for(let i=0;i<5;i++){let x=(i*115+25-frame*.35%575+575)%575,y=105+(i%3)*65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-7,24,0,7);ctx.arc(x+45,y,17,0,7);ctx.fill()}
 ctx.fillStyle='#78c96b';ctx.fillRect(0,H-55,W,55);ctx.fillStyle='#4caa50';ctx.fillRect(0,H-55,W,8);ctx.fillStyle='#a5df7a';for(let i=0;i<18;i++){let gx=(i*31-frame*1.8%31+420)%420;ctx.beginPath();ctx.ellipse(gx,H-20,5,11,-.5,0,7);ctx.fill();}
-for(const p of pipes)drawPipe(p);\nfor(const q of particles){ctx.globalAlpha=Math.max(0,q.life/18);ctx.fillStyle='#fff3a6';ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill();ctx.globalAlpha=1;}\n// bóng mềm dưới gà\nctx.fillStyle='#397b9930';ctx.beginPath();ctx.ellipse(chicken.x+3,H-64,22,5,0,0,7);ctx.fill();
+for(const p of pipes)drawPipe(p);
+for(const q of particles){ctx.globalAlpha=Math.max(0,q.life/18);ctx.fillStyle='#fff3a6';ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill();ctx.globalAlpha=1;}
+// bóng mềm dưới gà
+ctx.fillStyle='#397b9930';ctx.beginPath();ctx.ellipse(chicken.x+3,H-64,22,5,0,0,7);ctx.fill();
 if(!(invincible>0&&Math.floor(frame/5)%2===0))drawChicken(chicken.x,chicken.y);
 rounded(12,12,112,42,13,'#ffffffcc');ctx.fillStyle='#17445a';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ĐIỂM '+score,68,33);ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.fillStyle='#39718a';ctx.fillText('BEST '+best,20,68);
 for(let i=0;i<3;i++){drawHeart(300+i*34,32,.85);if(i>=lives){ctx.strokeStyle='#7b5260';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(288+i*34,16);ctx.lineTo(312+i*34,47);ctx.stroke()}}

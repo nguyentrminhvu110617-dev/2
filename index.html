@@ -20,8 +20,8 @@ p{margin:8px;font-weight:600}.controls{display:flex;gap:10px;justify-content:cen
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const statusText=document.getElementById('status'),W=canvas.width,H=canvas.height;
-let chicken,pipes,score,best=0,started=false,over=false,frame=0;
-function reset(){chicken={x:92,y:245,vy:0,r:16};pipes=[];score=0;frame=0;started=false;over=false;statusText.textContent='Chạm màn hình hoặc nhấn BAY để bắt đầu!';draw()}
+let chicken,pipes,score,best=0,started=false,over=false,frame=0,lives=3;
+function reset(){chicken={x:92,y:245,vy:0,r:16};pipes=[];score=0;frame=0;lives=3;started=false;over=false;statusText.textContent='Chạm màn hình hoặc nhấn BAY để bắt đầu!';draw()}
 function flap(){if(over){reset();started=true;chicken.vy=-6.5;return}if(!started)started=true;chicken.vy=-6.5}
 function addPipe(){let gap=150,top=55+Math.random()*230;pipes.push({x:W+10,top,bottom:top+gap,passed:false})}
 function draw(){
@@ -30,11 +30,11 @@ ctx.fillStyle='#fff';for(let i=0;i<4;i++){let x=(i*125+30-(frame*.35)%500+500)%5
 ctx.fillStyle='#7bc96f';ctx.fillRect(0,H-38,W,38);ctx.fillStyle='#4b9c42';ctx.fillRect(0,H-38,W,6);
 for(const p of pipes){ctx.fillStyle='#32ad54';ctx.fillRect(p.x,0,54,p.top);ctx.fillRect(p.x-5,p.top-18,64,18);ctx.fillRect(p.x,p.bottom,54,H-p.bottom-38);ctx.fillRect(p.x-5,p.bottom,64,18)}
 ctx.save();ctx.translate(chicken.x,chicken.y);ctx.rotate(Math.max(-.45,Math.min(.8,chicken.vy*.06)));ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.ellipse(0,0,19,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f39c12';ctx.beginPath();ctx.moveTo(15,-3);ctx.lineTo(29,2);ctx.lineTo(15,7);ctx.fill();ctx.fillStyle='#e74c3c';ctx.beginPath();ctx.arc(-5,-15,6,0,Math.PI*2);ctx.arc(2,-17,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8,-6,5,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(10,-6,2,0,7);ctx.fill();ctx.fillStyle='#e89b18';ctx.fillRect(-8,12,3,9);ctx.fillRect(2,12,3,9);ctx.restore();
-ctx.fillStyle='#17445a';ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.fillText(score,W/2,48);
+ctx.fillStyle='#17445a';ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.fillText(score,W/2,48);ctx.textAlign='left';ctx.font='bold 22px system-ui';ctx.fillStyle='#e53935';ctx.fillText('❤️'.repeat(lives),12,32);
 if(!started&&!over){ctx.fillStyle='#16445a';ctx.font='bold 22px system-ui';ctx.fillText('SẴN SÀNG BAY CHƯA?',W/2,280)}
 if(over){ctx.fillStyle='#17394a';ctx.fillRect(45,205,310,125);ctx.fillStyle='white';ctx.font='bold 28px system-ui';ctx.fillText('GAME OVER!',W/2,250);ctx.font='bold 20px system-ui';ctx.fillText('Điểm: '+score+'  |  Kỷ lục: '+best,W/2,290)}
 }
 function hit(){if(chicken.y-chicken.r<0||chicken.y+chicken.r>H-38)return true;for(const p of pipes){if(chicken.x+chicken.r>p.x&&chicken.x-chicken.r<p.x+54&&(chicken.y-chicken.r<p.top||chicken.y+chicken.r>p.bottom))return true}return false}
-function loop(){requestAnimationFrame(loop);if(started&&!over){frame++;chicken.vy+=.34;chicken.y+=chicken.vy;if(frame%95===1)addPipe();for(const p of pipes){p.x-=2.6;if(!p.passed&&p.x+54<chicken.x){p.passed=true;score++;best=Math.max(best,score)}}pipes=pipes.filter(p=>p.x>-70);if(hit()){over=true;statusText.textContent='Gà đã va vào chướng ngại vật! Nhấn Chơi lại nhé.'}}draw()}
+function loop(){requestAnimationFrame(loop);if(started&&!over){frame++;chicken.vy+=.34;chicken.y+=chicken.vy;if(frame%95===1)addPipe();for(const p of pipes){p.x-=2.6;if(!p.passed&&p.x+54<chicken.x){p.passed=true;score++;best=Math.max(best,score)}}pipes=pipes.filter(p=>p.x>-70);if(hit()){lives--;if(lives<=0){over=true;statusText.textContent='Hết 3 mạng! Nhấn Chơi lại để thử tiếp nhé.'}else{chicken.y=245;chicken.vy=0;pipes=[];frame=0;statusText.textContent='Mất 1 mạng! Còn '+lives+' mạng ❤️';}}}draw()}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap()});document.getElementById('fly').addEventListener('click',flap);document.getElementById('restart').addEventListener('click',reset);window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});reset();loop();
 </script></body></html>

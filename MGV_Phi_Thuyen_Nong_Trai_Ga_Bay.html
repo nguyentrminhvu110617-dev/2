@@ -1,0 +1,2720 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phi Thuyền Nông Trại</title>
+<meta name="claude:search" content="Game bắn phi thuyền chạy trên điện thoại và máy tính. Kéo ngón tay để lái, tàu tự bắn, né thiên thạch và ghi điểm.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --sky: #171342;
+  --ink: #f5f1ff;
+  --ship: #5ee6d0;
+  --rock: #ff8a5c;
+  --shot: #ffe45e;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--sky);
+  color: var(--ink);
+  font: 16px system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+main { position: relative; flex: 1; min-height: 0; }
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  text-align: center;
+  padding: 16px;
+}
+#menu[hidden] { display: none; }
+h1 { font-size: 2.2rem; margin: 0 0 8px; }
+button {
+  font: inherit;
+  font-weight: 700;
+  background: var(--shot);
+  color: var(--sky);
+  border: 0;
+  border-radius: 8px;
+  padding: 14px 32px;
+}
+body { background: linear-gradient(180deg, #2a1d63, #171342 40%); }
+header { align-items: center; gap: 6px; font-size: 14px; }
+button {
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #00000066;
+  background: linear-gradient(#fff08a, #ffc21a);
+  cursor: pointer;
+}
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #00000066; }
+#menu { background: #171342b8; }
+#shop, #parts, #farm, #gems, #rank {
+  width: min(100%, 420px);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 10px;
+  background: #2d2466;
+  border: 2px solid #6a5acd;
+  border-radius: 16px;
+}
+#menu h3 { margin: 4px 0 8px; color: #ffe45e; }
+#title { color: #ffe45e; text-shadow: 0 4px 0 #d6336c; }
+#play { font-size: 1.3rem; padding: 14px 56px; flex-shrink: 0; }
+body { font-family: 'Baloo 2', system-ui, sans-serif; }
+header span {
+  background: #ffffff1a;
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+main {
+  margin: 0 6px 6px;
+  border: 2px solid #6a5acd;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 24px #6a5acd88 inset, 0 0 16px #6a5acd66;
+}
+#title { font-size: 2.6rem; font-weight: 800; animation: float 2s ease-in-out infinite; }
+#play { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes pulse { 50% { filter: brightness(1.2); box-shadow: 0 0 22px #ffe45e; } }
+@media (prefers-reduced-motion: reduce) { #title, #play { animation: none; } }
+#nongtrai{margin:0;color:#263b25;font-family:Arial,sans-serif;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(circle at 85% 70px,#fff6a8 0 30px,#ffe45e88 31px 52px,transparent 53px),
+    radial-gradient(ellipse 70px 24px at 18% 110px,#fff 98%,transparent),
+    radial-gradient(ellipse 50px 20px at 30% 98px,#fff 98%,transparent),
+    linear-gradient(#8fd3ff 0,#d9f4ff 260px,#9fdb6a 261px,#6fbb47 100%);
+  min-height:100vh;min-height:0;flex:1;overflow-y:auto}
+#nongtrai h1{text-align:center;color:#1f6b2a;text-shadow:0 2px 0 #fff}
+#nongtrai .panel{
+  background:#fffdf4ee;border:3px solid #c99a5b;border-radius:18px;
+  padding:14px;margin:12px auto;max-width:560px;box-shadow:0 4px 0 #0002
+}
+#nongtrai .stats,#nongtrai .plots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#nongtrai .stat{background:#eef8e2;padding:12px;border-radius:10px}
+#nongtrai button{
+  padding:10px;border:0;border-radius:9px;margin:4px;
+  background:#328b43;color:white;font-size:14px;box-shadow:0 3px 0 #1d5a29
+}
+#nongtrai button:disabled{background:#aaa;box-shadow:none}
+#nongtrai button.picked{background:#e07b00;box-shadow:0 3px 0 #8f4f00}
+#nongtrai .plot{
+  background:repeating-linear-gradient(#a9773f 0 14px,#946534 14px 20px);
+  border:4px solid #7a5230;border-radius:12px;padding:12px;
+  text-align:center;min-height:150px;color:white;text-shadow:0 1px 2px #0008
+}
+#nongtrai .crop{font-size:36px}
+#nongtrai .bar{height:9px;background:#ddd;border-radius:10px;overflow:hidden}
+#nongtrai .bar div{height:100%;background:#53c75c}
+#nongtrai h2{font-size:19px}
+#nongtrai #f-message{
+  color:#1f6b2a;font-weight:bold;text-align:center;position:sticky;
+  bottom:env(safe-area-inset-bottom,0px);background:#fffdf4;border-radius:10px;padding:6px
+}
+#nongtrai #f-message:empty{display:none}
+#nongtrai[hidden]{display:none}
+#nav{display:flex;gap:8px;justify-content:center;padding:6px}
+#nav button{padding:6px 16px}
+body.farming header,body.farming main,body.chickenbay header,body.chickenbay main{display:none}
+body.chickenbay #nongtrai{display:none!important}
+body.chickenbay #chickenbay{display:block}
+</style>
+</head>
+<body>
+<nav id="nav"><button onclick="showTab(false)">🚀 Phi thuyền</button><button onclick="showTab(true)">🌱 Nông trại</button><button onclick="showChickenBay()">🐔 Gà Bay</button></nav>
+<header>
+  <span>Điểm: <b id="score">0</b></span>
+  <button id="lose" style="padding:2px 10px;font-size:14px;background:#ff4d6d;color:#fff">Thua game</button>
+  <button id="pause" style="padding:2px 10px;font-size:14px">Dừng</button>
+  <span>Màn: <b id="level">1</b></span>
+  <span>Mạng: <b id="lives">3</b></span>
+</header>
+<div id="wallet" style="text-align:center;font-weight:700;color:#ffc21a;padding-bottom:6px"></div>
+<main>
+  <canvas id="game"></canvas>
+  <div id="menu">
+    <h1 id="title">Bắn phi thuyền</h1>
+    <p id="note">Kéo ngón tay để lái. Tàu tự bắn.</p>
+    <div id="shop"></div>
+    <div id="parts"></div>
+    <div id="farm" style="flex-shrink:0"></div>
+    <div id="gems" style="flex-shrink:0"></div>
+    <div id="rank" style="flex-shrink:0"></div>
+    <button id="play">Chơi</button>
+  </div>
+</main>
+<div id="nongtrai" hidden>
+
+<h1>🌱 NÔNG TRẠI</h1>
+<p style="text-align:center">Phiên bản 1.1 – Đảo Mèo</p>
+
+<div class="panel">
+<h2>👨‍🌾 Thông tin nông trại</h2>
+<div class="stats">
+<div class="stat">💰 Xu: <b id="f-coins">500</b></div>
+<div class="stat">🌾 Đất: <b id="f-land">5</b> ô</div>
+<div class="stat">🌱 Hạt giống: <b id="f-seeds">0</b></div>
+<div class="stat">📦 Nông sản: <b id="f-goods">0</b></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>🎲 Random hạt giống</h2>
+<div id="f-shop"></div>
+</div>
+
+<div class="panel">
+<h2>🌱 Ruộng trồng cây</h2>
+<p id="f-fail"></p>
+<button onclick="F.plantAll()">🌱 Trồng tất cả ô trống</button>
+<button onclick="F.harvestAll()">🌾 Thu hoạch tất cả</button>
+<div class="plots" id="f-plots"></div>
+</div>
+
+<div class="panel">
+<h2>🏪 Chợ nông sản</h2>
+<div id="f-market"></div>
+<button onclick="F.sellAll()">💰 Bán tất cả nông sản</button>
+</div>
+
+<div class="panel">
+<h2>🏗️ Phát triển nông trại</h2>
+<p>Giá ô đất: lần 1 là 50 xu, mỗi lần sau thêm 50 xu</p>
+<button id="f-buy" onclick="F.expand()">Mua ô đất</button>
+<div id="f-up"></div>
+<div id="f-extra"></div>
+
+</div>
+
+<p id="f-message"></p>
+
+</div>
+<section id="chickenbay" hidden style="width:100%;min-height:100vh;background:#b9edff"><iframe title="MGV Gà Bay" style="display:block;width:100%;height:760px;border:0" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;vi&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no&quot;&gt;
+&lt;title&gt;MGV - GÀ BAY&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#b9edff;font-family:system-ui,sans-serif;touch-action:none}
+body{display:grid;place-items:center;min-height:100vh}main{width:min(96vw,440px);padding:8px}
+canvas{display:block;width:100%;height:auto;border:5px solid white;border-radius:22px;box-shadow:0 8px 25px #397b9955;touch-action:none}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;canvas id=&quot;game&quot; width=&quot;420&quot; height=&quot;620&quot; aria-label=&quot;MGV Gà Bay&quot;&gt;&lt;/canvas&gt;&lt;/main&gt;
+&lt;script&gt;
+const canvas=document.getElementById(&#x27;game&#x27;),ctx=canvas.getContext(&#x27;2d&#x27;),W=420,H=620;
+let chicken,obstacles,score,best=0,lives,started,over,frame,invincible=0,particles=[];
+const TYPES=[&#x27;pipe&#x27;,&#x27;cloud&#x27;,&#x27;rock&#x27;,&#x27;vine&#x27;,&#x27;electric&#x27;];
+function reset(){chicken={x:105,y:285,vy:0,r:16};obstacles=[];particles=[];score=0;lives=3;started=false;over=false;frame=0;invincible=0;draw()}
+function flap(){if(over)return;if(!started)started=true;chicken.vy=-7.4;for(let i=0;i&lt;7;i++)particles.push({x:chicken.x-18,y:chicken.y+Math.random()*12-6,vx:-1-Math.random()*2,vy:Math.random()*2-1,life:18})}
+function addObstacle(){const type=TYPES[Math.floor(Math.random()*TYPES.length)],gapY=145+Math.random()*300;obstacles.push({x:W+15,w:66,gapY,gap:158,type,passed:false,phase:Math.random()*6.28})}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function button(x,y,w,h,label){rounded(x,y+5,w,h,16,&#x27;#c58b19&#x27;);rounded(x,y,w,h,16,&#x27;#ffd34e&#x27;);ctx.fillStyle=&#x27;#704400&#x27;;ctx.font=&#x27;bold 21px system-ui&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;ctx.fillText(label,x+w/2,y+h/2)}
+function drawHeart(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=&#x27;#f04455&#x27;;ctx.beginPath();ctx.moveTo(0,9);ctx.bezierCurveTo(-27,-8,-17,-26,0,-14);ctx.bezierCurveTo(17,-26,27,-8,0,9);ctx.fill();ctx.restore()}
+function drawChicken(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.rotate(Math.max(-.35,Math.min(.65,chicken?chicken.vy*.035:0)));
+ctx.fillStyle=&#x27;#e9a51a&#x27;;ctx.fillRect(-8,13,4,12);ctx.fillRect(5,13,4,12);ctx.fillStyle=&#x27;#ffc928&#x27;;ctx.beginPath();ctx.ellipse(0,0,22,17,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=&#x27;#f39a19&#x27;;ctx.beginPath();ctx.ellipse(-8,3,10,7,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle=&#x27;#f0a51b&#x27;;ctx.beginPath();ctx.ellipse(-5,6,10,5,Math.sin(frame*.45)*.45,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=&#x27;#f39a19&#x27;;ctx.beginPath();ctx.moveTo(17,-4);ctx.lineTo(32,1);ctx.lineTo(17,7);ctx.fill();ctx.fillStyle=&#x27;#e84d45&#x27;;ctx.beginPath();ctx.arc(-5,-17,7,0,7);ctx.arc(4,-18,7,0,7);ctx.fill();
+ctx.fillStyle=&#x27;white&#x27;;ctx.beginPath();ctx.arc(10,-7,5,0,7);ctx.fill();ctx.fillStyle=&#x27;#222&#x27;;ctx.beginPath();ctx.arc(12,-7,2,0,7);ctx.fill();ctx.restore()}
+function blob(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function drawObstacle(o){
+ const topEnd=o.gapY-o.gap/2,bottomStart=o.gapY+o.gap/2,x=o.x,w=o.w;
+ if(o.type===&#x27;pipe&#x27;){
+  ctx.fillStyle=&#x27;#249d50&#x27;;ctx.fillRect(x,0,w,topEnd);ctx.fillRect(x-6,topEnd-18,w+12,18);ctx.fillRect(x,bottomStart,w,H-bottomStart-55);ctx.fillRect(x-6,bottomStart,w+12,18);ctx.fillStyle=&#x27;#58d879&#x27;;ctx.fillRect(x+9,0,8,topEnd-18);ctx.fillRect(x+9,bottomStart+18,8,H-bottomStart-73);
+ }else if(o.type===&#x27;cloud&#x27;){
+  ctx.fillStyle=&#x27;#8294a6&#x27;;ctx.fillRect(x+12,0,w-24,topEnd);ctx.fillRect(x+12,bottomStart,w-24,H-bottomStart-55);
+  for(let yy=24;yy&lt;topEnd;yy+=42){blob(x+15,yy,18,&#x27;#aebdca&#x27;);blob(x+45,yy+8,21,&#x27;#8294a6&#x27;)}
+  for(let yy=bottomStart+20;yy&lt;H-65;yy+=42){blob(x+15,yy,18,&#x27;#aebdca&#x27;);blob(x+45,yy+8,21,&#x27;#8294a6&#x27;)}
+ }else if(o.type===&#x27;rock&#x27;){
+  for(let yy=20;yy&lt;topEnd;yy+=44){blob(x+33,yy,24,&#x27;#777b89&#x27;);blob(x+24,yy-8,8,&#x27;#a4a8b2&#x27;)}
+  for(let yy=bottomStart+20;yy&lt;H-65;yy+=44){blob(x+33,yy,24,&#x27;#777b89&#x27;);blob(x+24,yy-8,8,&#x27;#a4a8b2&#x27;)}
+ }else if(o.type===&#x27;vine&#x27;){
+  ctx.strokeStyle=&#x27;#268a42&#x27;;ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(x+33,0);ctx.lineTo(x+33,topEnd);ctx.moveTo(x+33,bottomStart);ctx.lineTo(x+33,H-55);ctx.stroke();
+  for(let yy=25;yy&lt;topEnd;yy+=32){ctx.fillStyle=&#x27;#49bd55&#x27;;ctx.beginPath();ctx.ellipse(x+18,yy,15,7,-.6,0,7);ctx.fill()}
+  for(let yy=bottomStart+20;yy&lt;H-65;yy+=32){ctx.fillStyle=&#x27;#49bd55&#x27;;ctx.beginPath();ctx.ellipse(x+48,yy,15,7,.6,0,7);ctx.fill()}
+ }else{
+  for(let yy=25;yy&lt;topEnd;yy+=45){blob(x+33+Math.sin(frame*.08+yy)*5,yy,15,&#x27;#ffb52e&#x27;);blob(x+33,yy,7,&#x27;#fff4a8&#x27;)}
+  for(let yy=bottomStart+20;yy&lt;H-65;yy+=45){blob(x+33+Math.sin(frame*.08+yy)*5,yy,15,&#x27;#ffb52e&#x27;);blob(x+33,yy,7,&#x27;#fff4a8&#x27;)}
+ }
+}
+function draw(){
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,&#x27;#65cfff&#x27;);sky.addColorStop(1,&#x27;#e3faff&#x27;);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ for(let i=0;i&lt;5;i++){let x=(i*115+25-frame*.35%575+575)%575,y=105+(i%3)*65;ctx.fillStyle=&#x27;#fff&#x27;;ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-7,24,0,7);ctx.arc(x+45,y,17,0,7);ctx.fill()}
+ ctx.fillStyle=&#x27;#78c96b&#x27;;ctx.fillRect(0,H-55,W,55);ctx.fillStyle=&#x27;#4caa50&#x27;;ctx.fillRect(0,H-55,W,8);ctx.fillStyle=&#x27;#a5df7a&#x27;;for(let i=0;i&lt;18;i++){let gx=(i*31-frame*1.8%31+420)%420;ctx.beginPath();ctx.ellipse(gx,H-20,5,11,-.5,0,7);ctx.fill()}
+ for(const o of obstacles)drawObstacle(o);
+ for(const q of particles){ctx.globalAlpha=Math.max(0,q.life/18);ctx.fillStyle=&#x27;#fff3a6&#x27;;ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill();ctx.globalAlpha=1}
+ ctx.fillStyle=&#x27;#397b9930&#x27;;ctx.beginPath();ctx.ellipse(chicken.x+3,H-64,22,5,0,0,7);ctx.fill();
+ if(!(invincible&gt;0&amp;&amp;Math.floor(frame/5)%2===0))drawChicken(chicken.x,chicken.y);
+ rounded(12,12,112,42,13,&#x27;#ffffffcc&#x27;);ctx.fillStyle=&#x27;#17445a&#x27;;ctx.font=&#x27;bold 24px system-ui&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;ctx.fillText(&#x27;ĐIỂM &#x27;+score,68,33);ctx.textAlign=&#x27;left&#x27;;ctx.font=&#x27;bold 12px system-ui&#x27;;ctx.fillStyle=&#x27;#39718a&#x27;;ctx.fillText(&#x27;BEST &#x27;+best,20,68);
+ for(let i=0;i&lt;3;i++){drawHeart(300+i*34,32,.85);if(i&gt;=lives){ctx.strokeStyle=&#x27;#7b5260&#x27;;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(288+i*34,16);ctx.lineTo(312+i*34,47);ctx.stroke()}}
+ if(!started&amp;&amp;!over){rounded(35,195,350,225,25,&#x27;#ffffffed&#x27;);ctx.fillStyle=&#x27;#a85b10&#x27;;ctx.font=&#x27;bold 29px system-ui&#x27;;ctx.fillText(&#x27;MGV - GÀ BAY&#x27;,210,235);drawChicken(210,285+Math.sin(frame*.08)*5,1.5);ctx.fillStyle=&#x27;#345&#x27;;ctx.font=&#x27;bold 14px system-ui&#x27;;ctx.fillText(&#x27;5 CHƯỚNG NGẠI VẬT NGẪU NHIÊN&#x27;,210,325);button(112,350,196,48,&#x27;CHẠM ĐỂ BAY&#x27;)}
+ if(over){rounded(30,205,360,220,25,&#x27;#ffffffed&#x27;);ctx.fillStyle=&#x27;#b33b35&#x27;;ctx.font=&#x27;bold 34px system-ui&#x27;;ctx.fillText(&#x27;HẾT MẠNG!&#x27;,210,250);ctx.fillStyle=&#x27;#17445a&#x27;;ctx.font=&#x27;bold 22px system-ui&#x27;;ctx.fillText(&#x27;Điểm: &#x27;+score+&#x27;   Kỷ lục: &#x27;+best,210,294);drawChicken(210,330,1.1);button(105,365,210,48,&#x27;CHƠI LẠI&#x27;)}
+ ctx.fillStyle=&#x27;#17445a&#x27;;ctx.font=&#x27;bold 15px system-ui&#x27;;ctx.fillText(&#x27;CHẠM ĐỂ BAY LÊN  •  THẢ TAY ĐỂ RƠI&#x27;,210,590)
+}
+function hit(){if(chicken.y-chicken.r&lt;0||chicken.y+chicken.r&gt;H-55)return true;for(const o of obstacles){if(chicken.x+chicken.r&gt;o.x&amp;&amp;chicken.x-chicken.r&lt;o.x+o.w&amp;&amp;(chicken.y-chicken.r&lt;o.gapY-o.gap/2||chicken.y+chicken.r&gt;o.gapY+o.gap/2))return true}return false}
+function loop(){requestAnimationFrame(loop);if(started&amp;&amp;!over){frame++;chicken.vy+=.34;chicken.y+=chicken.vy;for(const q of particles){q.x+=q.vx;q.y+=q.vy;q.life--}particles=particles.filter(q=&gt;q.life&gt;0);if(frame%105===1)addObstacle();for(const o of obstacles){o.x-=2.7;if(!o.passed&amp;&amp;o.x+o.w&lt;chicken.x){o.passed=true;score++;best=Math.max(best,score)}}obstacles=obstacles.filter(o=&gt;o.x&gt;-90);if(invincible&gt;0)invincible--;if(hit()&amp;&amp;invincible===0){lives--;if(lives&lt;=0)over=true;else{chicken.y=285;chicken.vy=0;obstacles=[];frame=0;invincible=75}}}draw()}
+canvas.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{e.preventDefault();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(over){if(x&gt;75&amp;&amp;x&lt;345&amp;&amp;y&gt;350&amp;&amp;y&lt;430)reset();return}flap()});
+window.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.code===&#x27;Space&#x27;||e.code===&#x27;ArrowUp&#x27;){e.preventDefault();if(over)reset();else flap()}});
+reset();loop();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></section>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const css = name =>
+  getComputedStyle(document.documentElement).getPropertyValue(name);
+const COLORS = {
+  ship: css('--ship'),
+  rock: css('--rock'),
+  shot: css('--shot'),
+  star: css('--ink')
+};
+
+let W, H;
+let ship, shots, rocks, stars;
+let score, lives, cooldown, spawn, shield;
+let running = false;
+let last = 0;
+
+function resize() {
+  const box = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  W = box.width;
+  H = box.height;
+  canvas.width = W * ratio;
+  canvas.height = H * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  stars = Array.from({ length: 60 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    speed: 20 + Math.random() * 60
+  }));
+}
+
+function reset() {
+  ship = { x: W / 2, y: H - 60, r: 16 };
+  shots = [];
+  rocks = [];
+  score = 0;
+  lives = SHIPS[shipType].lives + extra + Math.ceil(equipped.cover / 4);
+  cooldown = 0;
+  spawn = 0;
+  shield = 0;
+  foes = [];
+  bullets = [];
+  foeTimer = 2;
+  clock = 0;
+  drops = [];
+  power = 0;
+  double = 0;
+  armor = 0;
+  rounds = magSize();
+  reloading = 0;
+  pets = [];
+  brawl = null;
+  brawlWait = 45;
+  deaths = 0;
+  maxHp = lives;
+  joinHens();
+  boss = null;
+  nextBoss = 300;
+  level = 1;
+  banner = 2;
+  sparks = [];
+  coinList = [];
+  texts = [];
+  shake = 0;
+  hud();
+}
+
+function hud() {
+  $('score').textContent = score;
+  $('level').textContent = level;
+  $('lives').textContent = Math.max(0, lives);
+}
+
+const hit = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r;
+
+function update(dt) {
+  cooldown -= dt;
+  spawn -= dt;
+  shield -= dt;
+
+  if (cooldown <= 0) {
+    fireRound();
+    cooldown = SHIPS[shipType].delay * (1 - gun * 0.12) * (1 - cap(equipped.trigger) * 0.05 - Math.max(0, equipped.trigger - 10) * 0.005);
+  }
+  if (spawn <= 0) {
+    const r = 12 + Math.random() * 20;
+    rocks.push({
+      x: r + Math.random() * (W - 2 * r),
+      y: -r,
+      r,
+      speed: 80 + Math.random() * 80 + score / 4
+    });
+    spawn = Math.max(0.3, 1 - score / 1500);
+  }
+
+  for (const s of shots) {
+    s.x += s.vx * dt;
+    s.y += (s.vy ?? -500) * dt;
+  }
+  for (const k of rocks) k.y += k.speed * dt;
+
+  for (const k of rocks) {
+    for (const s of shots) {
+      if (!k.dead && !s.dead && hit(s, k)) {
+        k.dead = s.dead = true;
+        boom(k, COLORS.rock, 10);
+        score += 10;
+        hud();
+      }
+    }
+    if (!k.dead && shield <= 0 && hit(ship, k)) {
+      k.dead = true;
+      damage();
+    }
+  }
+
+  shots = shots.filter(
+    s => !s.dead && s.y > -10 && s.y < H + 10 && s.x > -10 && s.x < W + 10
+  );
+  rocks = rocks.filter(k => !k.dead && k.y < H + k.r);
+  updateFoes(dt);
+  updateDrops(dt);
+  updateBoss(dt);
+  updateCoins(dt);
+  updateAmmo(dt);
+  questBuff -= dt;
+  updatePets(dt);
+  updateBrawl(dt);
+  if (lives <= 0 && !tryRevive()) askMath();
+}
+
+// Phần 2: các loại quái
+let foes, bullets, foeTimer, clock;
+
+// Phần 3: đạn chùm
+let drops = [];
+let power = 0;
+// Phần 4: khiên và hồi mạng
+let armor = 0;
+
+// Phần 5: boss đầu tiên
+let boss = null;
+let nextBoss = 300;
+
+// Gà boss đẻ 5 trứng mỗi giây. Trọng số chuẩn hóa thành % khi chọn
+const EGGS = [
+  { kind: 'hatch', weight: 100, dmg: 1, r: 8, color: '#fff6d8' }, // 17,39%
+  { kind: 'light', weight: 200, dmg: 0.5, r: 6, color: '#9fe8ff' }, // 34,78%
+  { kind: 'heavy', weight: 50, dmg: 2, r: 10, color: '#ff4d6d' }, // 8,70%
+  { kind: 'ally', weight: 75 }, // 13,04%
+  { kind: 'bomb', weight: 150, dmg: 3, r: 11, color: '#232038' } // 26,09%
+];
+const MAX_CHICKS = 12;
+
+function bossAttack() {
+  const total = EGGS.reduce((sum, e) => sum + e.weight, 0);
+  let roll = Math.random() * total;
+  const egg = EGGS.find(e => (roll -= e.weight) < 0);
+  boss.reload += Math.max(0.1, 0.2 - (level - 1) * 0.02);
+  if (egg.kind === 'ally') {
+    // gà phe mình chui ra từ boss
+    addPet(rollHen(), 12, 1);
+    Object.assign(pets[pets.length - 1], { x: boss.x, y: boss.y + 40 });
+    return;
+  }
+  const a = Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+  bullets.push({
+    ...egg, x: boss.x, y: boss.y + 40, age: 0,
+    vx: Math.cos(a) * 170, vy: Math.sin(a) * 170
+  });
+}
+
+function hatch(b) {
+  if (foes.filter(f => f.name === 'chick').length >= MAX_CHICKS) return;
+  b.dead = true;
+  foes.push({
+    name: 'chick', x: b.x, baseX: b.x, y: b.y, r: 14, hp: 2, speed: 40,
+    points: 15, color: '#ffe45e', rate: 1, reload: 1, age: 0, stopY: 0, vx: 0
+  });
+}
+
+// Phần 7 và 8: màn chơi, độ khó tăng dần
+let level = 1;
+let banner = 0;
+
+// Phần 9 và 10: nổ, rung màn hình, chữ điểm bay
+let sparks = [];
+let rings = [];
+let texts = [];
+let shake = 0;
+
+function boom(o, color, points) {
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const v = 40 + Math.random() * 160;
+    sparks.push({
+      x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: 0.5, color
+    });
+  }
+  if (points) texts.push({ x: o.x, y: o.y, text: '+' + points, life: 0.8 });
+  if (points) coinList.push({ x: o.x, y: o.y, r: 8 });
+  rings.push({ x: o.x, y: o.y, life: 0.4, color });
+  if (points && color !== COLORS.rock) countKill();
+  sound(160, 0.18, 'sawtooth', 0.08);
+}
+
+function drawEffects(dt) {
+  for (const p of sparks) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    ctx.globalAlpha = Math.max(0, p.life * 2);
+    glow(p.x, p.y, 9, '#ffffff');
+    circle({ x: p.x, y: p.y, r: 3 }, p.color);
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = COLORS.star;
+  ctx.font = 'bold 16px system-ui';
+  ctx.textAlign = 'center';
+  for (const t of texts) {
+    t.life -= dt;
+    t.y -= 40 * dt;
+    ctx.fillText(t.text, t.x, t.y);
+  }
+  sparks = sparks.filter(p => p.life > 0);
+  // vòng sóng nổ
+  for (const g of rings) {
+    g.life -= dt;
+    ctx.globalAlpha = Math.max(0, g.life * 2.5);
+    ctx.strokeStyle = g.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, (0.4 - g.life) * 130 + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  rings = rings.filter(g => g.life > 0);
+  texts = texts.filter(t => t.life > 0);
+
+  if (flash > 0) {
+    flash -= dt * 2;
+    ctx.globalAlpha = Math.max(0, flash);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  shake = Math.max(0, shake - dt * 30);
+  const dx = (Math.random() - 0.5) * shake;
+  const dy = (Math.random() - 0.5) * shake;
+  canvas.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+
+// Phần 11: âm thanh tự tạo, không cần file
+let audio = null;
+
+// Phần 12: nhạc nền
+// 4 hợp âm La thứ, Fa, Đô, Son; mỗi hợp âm 8 nhịp
+const BASS = [110, 87, 131, 98];
+const MELODY = [
+  440, 0, 659, 587, 523, 0, 494, 523,
+  440, 0, 523, 698, 659, 0, 587, 523,
+  659, 0, 784, 659, 523, 0, 587, 659,
+  587, 0, 494, 392, 494, 587, 659, 0
+];
+let note = 0;
+
+function tone(freq, length, type, volume, drop) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (drop) osc.frequency.exponentialRampToValueAtTime(40, now + length);
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(now);
+  osc.stop(now + length);
+}
+
+function playStep() {
+  if (audio && running) {
+    const i = note++ % 32;
+    const root = BASS[Math.floor(i / 8)];
+    // bass nhảy quãng tám
+    tone(i % 2 ? root * 2 : root, 0.16, 'triangle', 0.09);
+    if (MELODY[i]) tone(MELODY[i], 0.22, 'square', 0.025);
+    // hợp âm rải lấp lánh
+    tone(root * [4, 6, 8, 6][i % 4], 0.08, 'sine', 0.025);
+    // trống: đá và chũm chọe
+    if (i % 4 === 0) tone(150, 0.14, 'sine', 0.18, true);
+    if (i % 4 === 2) tone(6000, 0.03, 'square', 0.012);
+  }
+  // gặp boss thì nhạc dồn lên
+  setTimeout(playStep, running && boss ? 140 : 185);
+}
+setTimeout(playStep, 500);
+
+// Phần 13: tiền vàng
+let coins = 0;
+let coinList = [];
+
+function updateCoins(dt) {
+  for (const c of coinList) {
+    c.y += 70 * dt;
+    if (hit(ship, c)) {
+      c.dead = true;
+      coins += (5 + equipped.guard) * (double > 0 ? 2 : 1);
+      sound(1400, 0.08, 'sine', 0.08);
+    }
+  }
+  coinList = coinList.filter(c => !c.dead && c.y < H);
+}
+
+function drawCoins() {
+  for (const c of coinList) {
+    const w = Math.abs(Math.cos(now() * 5 + c.x));
+    glow(c.x, c.y, 18, '#ffc21a');
+    ctx.fillStyle = '#ffc21a';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, c.r * w + 1, c.r, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffc21a';
+  ctx.font = 'bold 14px system-ui';
+  ctx.textAlign = 'left';
+  ctx.fillText('Vàng: ' + coins +
+    (double > 0 ? '  x2 (' + Math.ceil(double) + 's)' : ''), 12, 44);
+}
+
+// Phần 14 và 15: cửa hàng và chọn tàu
+const SHIPS = [
+  { name: 'Cân bằng', color: '#5ee6d0', delay: 0.22, lives: 3 },
+  { name: 'Nhanh', color: '#ffe45e', delay: 0.16, lives: 2 },
+  { name: 'Trâu', color: '#7aa8ff', delay: 0.28, lives: 5 }
+];
+let shipType = 0;
+let gun = 0;
+let extra = 0;
+
+// Nhiệm vụ: hạ 100 quái + boss, được +10% chí mạng trong 2 phút
+let quest = 0;
+let questBuff = 0;
+try {
+  quest = Number(localStorage.getItem('phithuyen-nhiemvu')) || 0;
+} catch (e) {}
+
+function countKill() {
+  quest++;
+  if (quest >= 100) {
+    quest = 0;
+    questBuff = 120;
+    texts.push({ x: W / 2, y: H * 0.3, text: 'XONG NHIỆM VỤ! +10% chí mạng', life: 2 });
+  }
+  try {
+    localStorage.setItem('phithuyen-nhiemvu', quest);
+  } catch (e) {}
+}
+
+// Chết thì giải toán: đúng được sống lại, sai là thua
+let deaths = 0;
+
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+function makeQuestion(n) {
+  if (n === 1) {
+    const a = rand(1, 9), b = rand(1, 9);
+    return [a + ' + ' + b, a + b];
+  }
+  if (n === 2) {
+    const a = rand(30, 99), b = rand(11, 29);
+    return [a + ' − ' + b, a - b];
+  }
+  if (n === 3) {
+    const a = rand(6, 9), b = rand(6, 9);
+    return [a + ' × ' + b, a * b];
+  }
+  if (n === 4) {
+    const a = rand(12, 39), b = rand(4, 9), c = rand(11, 99);
+    return [a + ' × ' + b + ' + ' + c, a * b + c];
+  }
+  if (n === 5) {
+    const x = rand(5, 30), a = rand(3, 9), b = rand(11, 60);
+    return ['Tìm x: ' + a + 'x + ' + b + ' = ' + (a * x + b), x];
+  }
+  // từ lần 6: số cứ to dần
+  const grow = (n - 6) * 6;
+  const a = rand(13 + grow, 29 + grow), b = rand(13 + grow, 29 + grow);
+  const c = rand(100, 500);
+  return [a + ' × ' + b + ' − ' + c, a * b - c];
+}
+
+function askMath() {
+  running = false;
+  deaths++;
+  const [text, answer] = makeQuestion(deaths);
+  const choices = new Set([answer]);
+  while (choices.size < 4) {
+    // đáp án nhiễu ở gần đáp án đúng
+    choices.add(answer + [-10, -2, -1, 1, 2, 10][rand(0, 5)]);
+  }
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;' +
+    'align-items:center;justify-content:center;background:#171342ee;gap:10px';
+  const title = document.createElement('h2');
+  title.textContent = 'Chết lần ' + deaths + ': ' + text;
+  title.style.cssText = 'text-align:center;padding:0 16px';
+  box.append(title);
+  [...choices].sort(() => Math.random() - 0.5).forEach(value => {
+    const b = document.createElement('button');
+    b.textContent = value;
+    b.style.minWidth = '160px';
+    b.onclick = () => {
+      box.remove();
+      if (value !== answer) return gameOver();
+      lives = 3;
+      shield = 3;
+      bullets = [];
+      hud();
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(loop);
+    };
+    box.append(b);
+  });
+  document.querySelector('main').append(box);
+}
+
+// Gà thú cưng. Trọng số được chuẩn hóa thành % khi random
+const HENS = [
+  { name: 'Gà thường', weight: 100, color: '#fdfbf4', dmg: 1, speed: 220 }, // 66,23%
+  { name: 'Gà hiếm', weight: 30, color: '#7aa8ff', dmg: 2, speed: 260 }, // 19,87%
+  { name: 'Gà siêu hiếm', weight: 15, color: '#c99bff', dmg: 3, speed: 300 }, // 9,93%
+  { name: 'Gà siêu siêu hiếm', weight: 5, color: '#ff4d6d', dmg: 5, speed: 360 }, // 3,31%
+  { name: 'Gà huyền thoại', weight: 1, color: '#ffc21a', dmg: 10, speed: 450 } // 0,66%
+];
+let pets = [];
+let farm = { levels: [0, 0, 0, 0, 0], pick: -1, news: '' };
+try {
+  farm = JSON.parse(localStorage.getItem('phithuyen-ga')) || farm;
+} catch (e) {}
+
+function rollHen() {
+  let roll = Math.random() * HENS.reduce((sum, h) => sum + h.weight, 0);
+  return HENS.findIndex(h => (roll -= h.weight) < 0);
+}
+
+function addPet(rank, life, level) {
+  const temps = pets.filter(p => p.life !== Infinity);
+  if (temps.length >= 7) pets.splice(pets.indexOf(temps[0]), 1);
+  const h = HENS[rank];
+  pets.push({
+    ...h, x: ship.x, y: ship.y, r: 8, life, wait: 0,
+    female: Math.random() < 0.5, egg: 0, side: (Math.random() - 0.5) * 120,
+    dmg: h.dmg * (1 + (level - 1) * 0.25),
+    level
+  });
+  texts.push({ x: ship.x, y: ship.y - 40, text: h.name + (pets[pets.length - 1].female ? ' mái!' : ' trống!'), life: 1.2 });
+}
+
+// trứng gà mái: trọng số giảm một nửa mỗi bậc, chuẩn hóa thành %
+const EGG_LUCK = [
+  [1, 100, '#fff6d8'], [2, 50, '#8dff6a'], [4, 25, '#5fd4ff'],
+  [8, 12.5, '#c99bff'], [16, 6.25, '#ff4d6d'], [32, 3.125, '#ffc21a']
+];
+
+const henSize = p => Math.min(0.9, 0.65 + (p.level - 1) * 0.01);
+
+function henEgg(p, e) {
+  let roll = Math.random() * EGG_LUCK.reduce((sum, x) => sum + x[1], 0);
+  const [dmg, , color] = EGG_LUCK.find(x => (roll -= x[1]) < 0);
+  const a = Math.atan2(e.y - p.y, e.x - p.x);
+  shots.push({
+    x: p.x, y: p.y, r: dmg > 4 ? 6 : 4, color, henEgg: true,
+    // gà mái cấp cao đẻ trứng đau hơn 10% mỗi cấp
+    dmg: dmg * (1 + (p.level - 1) * 0.1),
+    vx: Math.cos(a) * 420, vy: Math.sin(a) * 420
+  });
+}
+
+function updatePets(dt) {
+  for (const p of pets) {
+    p.life -= dt;
+    p.wait -= dt;
+    if (p.brawl) continue;
+    p.face = Math.sin(now() + p.side) > 0 ? 1 : -1;
+    const enemies = [...foes, ...rocks, ...(boss ? [boss] : [])]
+      .filter(e => e.y > 0 && !e.dead && (e.hp === undefined || e.hp > 0));
+    enemies.sort((a, b) =>
+      Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    const e = enemies[0];
+    // gà mái: bay cạnh tàu, bắn 5 trứng mỗi giây, không mổ
+    if (p.female) {
+      p.x += (ship.x + p.side - p.x) * Math.min(1, dt * 5);
+      p.y += (ship.y + 14 - p.y) * Math.min(1, dt * 5);
+      p.egg += dt * 5;
+      p.r = henSize(p) * 12;
+      while (p.egg >= 1) {
+        p.egg--;
+        if (e) henEgg(p, e);
+      }
+      continue;
+    }
+    const tx = e ? e.x : ship.x + 40;
+    const ty = e ? e.y : ship.y;
+    const far = Math.hypot(tx - p.x, ty - p.y);
+    const step = Math.min(far, p.speed * dt);
+    if (far > 0) {
+      p.x += (tx - p.x) / far * step;
+      p.y += (ty - p.y) / far * step;
+    }
+    // gà trống không xuyên qua được vật nào: bị đẩy ra ngoài, chặn luôn đạn
+    for (const o of [...enemies, ...pets]) {
+      if (o === p) continue;
+      const gap = p.r + o.r;
+      const d = Math.hypot(p.x - o.x, p.y - o.y);
+      if (d < gap) {
+        const a = d > 0 ? Math.atan2(p.y - o.y, p.x - o.x) : Math.random() * 6.28;
+        p.x = o.x + Math.cos(a) * gap;
+        p.y = o.y + Math.sin(a) * gap;
+      }
+    }
+    for (const b of bullets) {
+      if (hit(p, b)) b.dead = true;
+    }
+    // mổ
+    if (e && p.wait <= 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r + 6) {
+      p.wait = Math.max(0.5, 1.2 - (p.level - 1) * 0.02);
+      sound(600, 0.08, 'square', 0.05);
+      if (e.hp === undefined) {
+        e.dead = true;
+        score += 10;
+        boom(e, COLORS.rock, 10);
+      } else {
+        e.hp -= p.dmg;
+        if (e !== boss && e.hp <= 0) {
+          score += e.points;
+          boom(e, e.color, e.points);
+        }
+      }
+      hud();
+    }
+  }
+  bullets = bullets.filter(b => !b.dead);
+  pets = pets.filter(p => p.life > 0);
+  foes = foes.filter(f => f.hp > 0);
+  rocks = rocks.filter(k => !k.dead);
+}
+
+function drawPets() {
+  for (const p of pets) drawHen(p);
+  if (brawl) {
+    const x = (brawl.a.x + brawl.b.x) / 2, y = (brawl.a.y + brawl.b.y) / 2;
+    // bụi mù và lông bay
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7 + now() * 6;
+      const d = 18 + Math.sin(now() * 9 + i) * 14;
+      circle({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: i % 3 ? 3 : 7 },
+        i % 3 ? '#ffffffdd' : '#d9d0c355');
+    }
+    ctx.fillStyle = '#ffe45e';
+    ctx.font = 'bold 18px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('💥 ĐÁNH NHẦM! 💥', x, y - 44);
+  }
+}
+
+function drawHen(p) {
+  const flap = Math.sin(now() * 14 + p.side) * 0.5;
+  const peck = p.wait > 1 ? 4 : 0;
+  const oval = (x, y, rx, ry, color, turn = 0) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, turn, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  glow(p.x, p.y, 28 * henSize(p), p.color);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (p.face < 0) ctx.scale(-1, 1);
+  // cấp càng cao gà càng to
+  ctx.scale(henSize(p), henSize(p));
+  // đuôi: trống dài nhiều màu, mái ngắn
+  const tail = p.female ? [p.color, p.color] : ['#2f9e8f', '#3f51b5', '#d6336c'];
+  tail.forEach((c, i) => oval(-15 - i, -6 + i * 5 - (p.female ? 0 : 3), p.female ? 8 : 13, 4, c, 0.7 - i * 0.35));
+  // chân
+  ctx.strokeStyle = '#ff9f1c';
+  ctx.lineWidth = 2.5;
+  for (const x of [-5, 5]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 9);
+    ctx.lineTo(x, 17);
+    ctx.lineTo(x + 5, 18);
+    ctx.stroke();
+  }
+  // thân, bụng sáng, cánh đập
+  oval(-2, 3, 14, 11, p.color);
+  oval(1, 7, 8, 5, '#ffffff66');
+  oval(-5, 1, 9, 5.5, '#00000033', flap);
+  oval(-5, 0, 8, 4.5, p.color, flap);
+  // đầu
+  oval(8 + peck, -8 + peck, 8.5, 8.5, p.color);
+  if (p.female) {
+    poly([[7, -16], [0, -21], [1, -12]], '#ff6fae');
+    poly([[7, -16], [14, -21], [13, -12]], '#ff6fae');
+    circle({ x: 7, y: -16, r: 2.5 }, '#ffd0e4');
+  } else {
+    for (const [x, y] of [[3, -16], [8, -19], [13, -16]]) circle({ x: x + peck, y: y + peck, r: 3.8 }, '#ff3b4e');
+    oval(14 + peck, -1 + peck, 2.5, 4, '#ff3b4e');
+  }
+  circle({ x: 10 + peck, y: -9 + peck, r: 3 }, '#ffffff');
+  circle({ x: 11 + peck, y: -9 + peck, r: 2 }, '#171342');
+  circle({ x: 11.6 + peck, y: -9.8 + peck, r: 0.8 }, '#ffffff');
+  poly([[15 + peck, -8 + peck], [23 + peck, -5 + peck], [15 + peck, -2 + peck]], '#ff9f1c');
+  if (p.name === 'Gà huyền thoại') {
+    poly([[2, -20], [1, -30], [6, -25], [9, -32], [12, -25], [17, -30], [15, -20]], '#ffd23f');
+  }
+  ctx.restore();
+  if (p.level > 1) {
+    ctx.fillStyle = '#ffe45e';
+    ctx.font = 'bold 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('Lv' + p.level, p.x, p.y + 30 * henSize(p));
+  }
+}
+
+// Sự kiện: gà nhà đánh nhầm nhau ngay trong màn phi thuyền
+let brawl = null;
+let brawlWait = 45;
+
+function updateBrawl(dt) {
+  if (brawl) {
+    const { a, b } = brawl;
+    brawl.time -= dt;
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    const wobble = Math.sin(now() * 18) * 14;
+    a.x = x - 18 - wobble;
+    b.x = x + 18 + wobble;
+    a.y = y + Math.cos(now() * 15) * 8;
+    b.y = y - Math.cos(now() * 15) * 8;
+    a.face = 1;
+    b.face = -1;
+    if (Math.random() < dt * 6) sound(350 + Math.random() * 400, 0.08, 'square', 0.05);
+    if (brawl.time > 0 && pets.includes(a) && pets.includes(b)) return;
+    a.brawl = b.brawl = false;
+    brawl = null;
+    coins += 50;
+    texts.push({ x, y: y - 30, text: 'Làm hòa! +50 xu', life: 1.5 });
+    return;
+  }
+  brawlWait -= dt;
+  if (brawlWait > 0) return;
+  brawlWait = 45;
+  // chưa đủ 2 con thì gà lạc chạy vào
+  while (pets.length < 2) addPet(rollHen(), 12, 1);
+  const [a, b] = pets.slice(-2);
+  a.brawl = b.brawl = true;
+  brawl = { a, b, time: 6 };
+}
+
+// Thua trận thì được 1 con gà để nuôi
+function giftHen() {
+  const rank = rollHen();
+  farm.levels[rank]++;
+  if (farm.pick < 0) farm.pick = rank;
+  farm.news = 'Bạn được tặng ' + HENS[rank].name + '!';
+}
+
+function renderFarm() {
+  try {
+    localStorage.setItem('phithuyen-ga', JSON.stringify(farm));
+  } catch (e) {}
+  const box = document.getElementById('farm');
+  box.innerHTML = '<h3>Chuồng gà 🐔</h3>';
+  box.append(farm.news, document.createElement('br'));
+  const add = (text, off, onTap) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.disabled = off;
+    b.style.cssText = 'margin:3px;padding:8px 10px;font-size:13px';
+    b.style.opacity = off ? 0.45 : 1;
+    b.onclick = () => { onTap(); renderShop(); };
+    box.append(b);
+  };
+  const max = maxTeam();
+  const team = getTeam();
+  box.append('Chọn được tối đa ' + max + ' con gà (đã chọn ' + team.length + ')',
+    document.createElement('br'));
+  HENS.forEach((h, i) => {
+    const level = farm.levels[i];
+    if (!level) return;
+    const count = team.filter(rank => rank === i).length;
+    add('+ ' + h.name + ' cấp ' + level + ' (×' + count + ')', team.length >= max, () => {
+      farm.pick = i;
+      farm.team = [...team, i];
+    });
+    add('−', !count, () => {
+      const next = [...team];
+      next.splice(next.indexOf(i), 1);
+      farm.team = next;
+    });
+    add('Cho ăn', farm.pick === i, () => farm.pick = i);
+    box.append(document.createElement('br'));
+  });
+  if (farm.pick >= 0) {
+    box.append(document.createElement('br'),
+      'Đang cho ăn: ' + HENS[farm.pick].name, document.createElement('br'));
+  }
+  addHenShop(add);
+}
+
+// Cửa hàng gà: thức ăn random, con số là tỉ lệ %
+const FOOD1 = [['🌽 Ngô', 20], ['🍚 Thóc', 18], ['🌾 Lúa mì', 10], ['🌿 Rau xanh', 8],
+  ['🥬 Rau cải', 7], ['🥒 Dưa leo', 5], ['🎃 Bí đỏ', 5], ['🥕 Cà rốt', 5], ['🍌 Chuối', 4],
+  ['🍉 Dưa hấu', 3], ['🍈 Đu đủ', 3], ['🌾 Yến mạch', 4], ['🌾 Kê', 3], ['🥚 Trứng luộc', 2],
+  ['🐔 Thức ăn hỗn hợp', 3]];
+const FOOD2 = [['🌽 Ngô vàng cao cấp', 15], ['🍚 Thóc giống tuyển chọn', 12],
+  ['🌾 Lúa mì nguyên hạt', 10], ['🫘 Đậu nành', 9], ['🌻 Hạt hướng dương', 8],
+  ['🥜 Đậu phộng', 7], ['🌾 Cám gạo', 7], ['🐟 Bột cá', 6], ['🦐 Bột tôm', 5], ['🥚 Bột trứng', 5],
+  ['🦴 Bột khoáng', 4], ['🌿 Bột cỏ linh lăng', 4], ['🥣 Viên protein', 3],
+  ['💊 Premix vitamin và khoáng', 3], ['👑 Thức ăn siêu dinh dưỡng', 2]];
+
+function feed(list, cost, bonus) {
+  coins -= cost;
+  let roll = Math.random() * 100;
+  const [name, percent] = list.find(food => (roll -= food[1]) < 0);
+  // món càng hiếm, gà lên càng nhiều cấp
+  const gain = (percent >= 10 ? 1 : percent >= 5 ? 2 : 3) + bonus;
+  farm.levels[farm.pick] += gain;
+  farm.news = 'Gà ăn ' + name + ' (' + percent + '%), lên ' + gain + ' cấp!';
+}
+
+function addHenShop(add) {
+  const slots = farm.slots || 0;
+  const slotCost = 500 * (slots + 1);
+  if (farm.pick >= 0) {
+    add('Thức ăn cấp 1: 20 xu', coins < 20, () => feed(FOOD1, 20, 0));
+    add('Thức ăn cấp 2: 50 xu', coins < 50, () => feed(FOOD2, 50, 2));
+  }
+  add('Thêm 1 chỗ gà (đang ' + maxTeam() + '): ' + slotCost + ' xu', coins < slotCost, () => {
+    coins -= slotCost;
+    farm.slots = slots + 1;
+  });
+}
+
+// số gà ra trận không giới hạn, được mang trùng loại
+const maxTeam = () => 1 + (farm.slots || 0);
+const getTeam = () => farm.team || (farm.pick >= 0 ? [farm.pick] : []);
+
+function joinHens() {
+  for (const rank of getTeam().slice(0, maxTeam())) {
+    addPet(rank, Infinity, farm.levels[rank]);
+    // tản ra để gà trùng loại không đè lên nhau
+    const pet = pets[pets.length - 1];
+    pet.x += rand(-60, 60);
+    pet.speed *= rand(80, 120) / 100;
+  }
+}
+
+// Cửa hàng kim cương: 100 xu = 1 kim cương
+let gems = { count: 0, revive: 0 };
+try {
+  gems = JSON.parse(localStorage.getItem('phithuyen-kc')) || gems;
+} catch (e) {}
+
+function renderGems() {
+  try {
+    localStorage.setItem('phithuyen-kc', JSON.stringify(gems));
+  } catch (e) {}
+  const box = document.getElementById('gems');
+  box.innerHTML = '<h3>Cửa hàng kim cương 💎 ' + gems.count + '</h3>';
+  const add = (text, off, onTap) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.disabled = off;
+    b.style.cssText = 'margin:3px;padding:8px 10px;font-size:13px';
+    b.style.opacity = off ? 0.45 : 1;
+    b.onclick = () => { onTap(); renderShop(); };
+    box.append(b);
+  };
+  add('Đổi 100 xu lấy 1 💎', coins < 100, () => {
+    coins -= 100;
+    gems.count++;
+  });
+  add('Hồi sinh (có ' + gems.revive + '): 2 💎', gems.count < 2, () => {
+    gems.count -= 2;
+    gems.revive++;
+  });
+  add('Bộ phận ngẫu nhiên cấp 8–10: 3 💎', gems.count < 3, () => {
+    gems.count -= 3;
+    const slots = Object.keys(PARTS);
+    const slot = slots[Math.floor(Math.random() * slots.length)];
+    const tier = 8 + Math.floor(Math.random() * 3);
+    owned.push({ slot, tier });
+    alertText = 'Nhận được ' + PARTS[slot].name + ' cấp ' + tier;
+  });
+  // bộ phận cấp cao mua bằng kim cương
+  for (const [low, high, cost] of [[11, 30, 10], [31, 50, 25]]) {
+    add('Bộ phận ngẫu nhiên cấp ' + low + '–' + high + ': ' + cost + ' 💎', gems.count < cost, () => {
+      gems.count -= cost;
+      const slots = Object.keys(PARTS);
+      const slot = slots[Math.floor(Math.random() * slots.length)];
+      const tier = rand(low, high);
+      owned.push({ slot, tier });
+      alertText = 'Nhận được ' + PARTS[slot].name + ' cấp ' + tier;
+    });
+  }
+  if (alertText) box.append(document.createElement('br'), alertText);
+}
+let alertText = '';
+
+function tryRevive() {
+  if (gems.revive <= 0) return false;
+  gems.revive--;
+  lives = 3;
+  shield = 3;
+  bullets = [];
+  texts.push({ x: W / 2, y: H / 2, text: 'HỒI SINH!', life: 1.5 });
+  hud();
+  renderGems();
+  return true;
+}
+
+// Bảng xếp hạng các lượt chơi
+let runs = [];
+try {
+  runs = JSON.parse(localStorage.getItem('phithuyen-hang')) || [];
+} catch (e) {}
+
+function addRun() {
+  runs.push({
+    score, level,
+    mode: survival ? 'Sinh tồn' : 'Vượt màn',
+    ship: SHIPS[shipType].name
+  });
+  runs.sort((a, b) => b.score - a.score);
+  runs = runs.slice(0, 10);
+  try {
+    localStorage.setItem('phithuyen-hang', JSON.stringify(runs));
+  } catch (e) {}
+}
+
+function renderRank() {
+  const box = document.getElementById('rank');
+  box.innerHTML = '<h3>Bảng xếp hạng</h3>';
+  if (!runs.length) box.append('Chưa có lượt nào.');
+  runs.forEach((r, i) => {
+    const row = document.createElement('div');
+    const medal = ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+    row.textContent = medal + ' ' + r.score + ' điểm, ' + r.mode +
+      (r.mode === 'Vượt màn' ? ' (màn ' + r.level + ')' : '') +
+      ', tàu ' + r.ship;
+    row.style.cssText = 'font-size:14px;margin:4px 0';
+    box.append(row);
+  });
+}
+
+// Hết đạn thì nạp lại
+const MAG = 30;
+const RELOAD = 2.5;
+let maxHp = 3;
+let rounds = MAG;
+let reloading = 0;
+
+function fireRound() {
+  if (reloading > 0) return;
+  shoot();
+  rounds--;
+  if (rounds <= 0) {
+    reloading = reloadTime();
+    sound(200, 0.3, 'square', 0.08);
+  }
+}
+
+function updateAmmo(dt) {
+  if (reloading <= 0) return;
+  reloading -= dt;
+  if (reloading <= 0) {
+    rounds = magSize();
+    sound(900, 0.15, 'square', 0.08);
+  }
+}
+
+function drawAmmo() {
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 12px system-ui';
+  ctx.fillStyle = COLORS.shot;
+  ctx.fillText(questBuff > 0
+    ? '🔥 +10% chí mạng: ' + Math.ceil(questBuff) + 's'
+    : '🎯 Nhiệm vụ: hạ ' + quest + '/100', 12, 84);
+  // thanh máu dưới tàu và ở góc trái: xanh, vàng, đỏ
+  maxHp = Math.max(maxHp, lives);
+  const hp = Math.max(0, lives) / maxHp;
+  const color = hp > 0.6 ? '#8dff6a' : hp > 0.3 ? '#ffe45e' : '#ff4d6d';
+  const bar = (x, y, w, h) => {
+    ctx.fillStyle = '#00000099';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w * hp, h);
+  };
+  bar(ship.x - 24, ship.y + 24, 48, 6);
+  bar(12, 56, 140, 12);
+  ctx.fillStyle = COLORS.star;
+  ctx.font = 'bold 12px system-ui';
+  ctx.textAlign = 'left';
+  ctx.fillText('Máu ' + Math.max(0, lives) + '/' + maxHp, 158, 66);
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 14px system-ui';
+  ctx.fillStyle = reloading > 0 ? '#ff4d6d' : COLORS.star;
+  ctx.fillText(reloading > 0 ? 'Đang nạp đạn...' : 'Đạn: ' + rounds + '/' + magSize(),
+    W - 12, 44);
+  if (reloading > 0) {
+    ctx.fillRect(ship.x - 24, ship.y + 34, 48 * (1 - reloading / reloadTime()), 5);
+  }
+}
+
+// Cửa hàng bộ phận và ghép súng
+const PARTS = {
+  barrel: { name: 'Nòng súng', info: 'thêm luồng đạn' },
+  ammo: { name: 'Hộp tiếp đạn', info: 'thêm đạn và sát thương' },
+  trigger: { name: 'Bộ phận cò', info: 'bắn nhanh' },
+  scope: { name: 'Bộ phận ngắm', info: 'thêm chí mạng' },
+  core: { name: 'Khóa nòng', info: 'đạn to' },
+  cover: { name: 'Hộp khóa nòng và nắp', info: 'thêm mạng' },
+  carrier: { name: 'Bệ khóa nòng và thoi đẩy', info: 'đạn bay nhanh' },
+  spring: { name: 'Bộ phận đẩy về', info: 'nạp đạn nhanh' },
+  stock: { name: 'Báng súng và tay cầm', info: 'bất tử lâu hơn khi trúng' },
+  bayonet: { name: 'Lê', info: 'đánh boss đau hơn' },
+  guard: { name: 'Ống dẫn thoi đẩy và ốp lót tay', info: 'nhặt thêm vàng' }
+};
+const PRICE = [0, 15, 30, 50, 75, 105, 140, 180, 225, 275, 330];
+const LUCK = [30, 20, 15, 10, 8, 6, 5, 3, 2, 1];
+// cấp 11–50: cấp càng cao giá càng đắt, càng hiếm
+for (let tier = 11; tier <= 50; tier++) {
+  PRICE.push(330 + (tier - 10) * 60);
+  LUCK.push(0.6 * Math.pow(0.93, tier - 11));
+}
+let owned = [];
+let equipped = { barrel: 0, ammo: 0, trigger: 0, scope: 0, core: 0 };
+let stock = [];
+let partView = 'buy';
+let left = 5;
+
+try {
+  const data = JSON.parse(localStorage.getItem('phithuyen-sung'));
+  if (data) ({ owned, equipped } = data);
+} catch (e) {}
+for (const k of Object.keys(PARTS)) equipped[k] = equipped[k] || 0;
+
+function rollStock() {
+  const slots = Object.keys(PARTS);
+  stock = Array.from({ length: 5 }, () => {
+    let luck = Math.random() * LUCK.reduce((sum, w) => sum + w, 0);
+    return {
+      slot: slots[Math.floor(Math.random() * slots.length)],
+      tier: LUCK.findIndex(w => (luck -= w) < 0) + 1,
+      sold: false
+    };
+  });
+  left = 5;
+}
+rollStock();
+
+const TIER = ['#6b6894', '#5ee6d0', '#8dff6a', '#7aa8ff', '#c99bff', '#ff9ac1',
+  '#ff6fae', '#ff4d6d', '#ff8a2f', '#ffc21a', '#fff27a'];
+for (let tier = 11; tier <= 50; tier++) TIER.push(`hsl(${tier * 47 % 360}, 90%, 65%)`);
+const cap = v => Math.min(v, 10);
+const streams = () => Math.min(3, Math.ceil(equipped.barrel / 3));
+const magSize = () => MAG + equipped.ammo * 3;
+const reloadTime = () => RELOAD * Math.max(0.2, 1 - equipped.spring * 0.06);
+
+// Hình khẩu súng, đổi theo bộ phận đang lắp
+function drawGun(el) {
+  el.width = 300;
+  el.height = 150;
+  el.style.cssText =
+    'display:block;width:300px;height:150px;flex-shrink:0;margin:8px auto';
+  const g = el.getContext('2d');
+  const barrel = cap(equipped.barrel); const ammo = cap(equipped.ammo); const trigger = cap(equipped.trigger); const scope = cap(equipped.scope); const core = cap(equipped.core); 
+  const rect = (color, x, y, w, h) => {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  };
+  const dot = (color, x, y, r) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  };
+  // nòng: cấp càng cao càng nhiều ống và dài
+  for (let i = 0; i <= streams(); i++) {
+    const y = 66 + (i - streams() / 2) * 11;
+    rect(TIER[equipped.barrel], 170, y - 4, 60 + barrel * 3, 8);
+    rect('#fff', 224 + barrel * 3, y - 5, 6, 10);
+  }
+  rect('#4a3f7a', 70, 45, 110, 42);
+  rect('#8b7fd0', 70, 45, 110, 8);
+  rect('#4a3f7a', 30, 55, 42, 22);
+  rect('#35295f', 30, 55, 14, 48);
+  rect('#35295f', 90, 87, 24, 45);
+  // đạn: hộp tiếp đạn
+  rect(TIER[equipped.ammo], 130, 87, 26, 18 + ammo * 4);
+  // cò
+  rect(TIER[equipped.trigger], 116, 87, 6, 12 + trigger * 1.5);
+  // ống ngắm
+  if (scope) {
+    rect(TIER[equipped.scope], 92, 24, 40 + scope * 4, 14);
+    rect('#35295f', 106, 38, 8, 8);
+    dot('#ff4d6d', 134 + scope * 4, 31, 4 + scope * 0.3);
+  }
+  // lõi năng lượng
+  const bayonet = cap(equipped.bayonet); const guard = cap(equipped.guard); const stock = cap(equipped.stock); const cover = cap(equipped.cover); const carrier = cap(equipped.carrier); const spring = cap(equipped.spring); 
+  if (stock) rect(TIER[equipped.stock], 8, 55, 24, 30);
+  if (cover) rect(TIER[equipped.cover], 76, 45, 90, 6);
+  if (carrier) rect(TIER[equipped.carrier], 110, 56, 55, 5);
+  if (spring) rect(TIER[equipped.spring], 76, 72, 50, 4);
+  if (guard) rect(TIER[equipped.guard], 180, 82, 36, 9);
+  if (bayonet) rect(TIER[equipped.bayonet], 232 + barrel * 3, 80, 20 + bayonet * 1.5, 4);
+  g.shadowColor = TIER[equipped.core];
+  g.shadowBlur = core * 3;
+  dot(TIER[equipped.core], 148, 66, 8 + core * 0.8);
+}
+
+function renderParts() {
+  try {
+    localStorage.setItem('phithuyen-sung', JSON.stringify({ owned, equipped }));
+  } catch (e) {}
+  const box = document.getElementById('parts');
+  box.innerHTML = '';
+  const add = (tag, text, onTap, off) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (tag === 'button') {
+      el.style.cssText = 'margin:3px;padding:8px 10px;font-size:13px';
+      el.disabled = off;
+      el.style.opacity = off ? 0.45 : 1;
+      el.onclick = onTap;
+    }
+    box.append(el);
+    return el;
+  };
+  const label = p => PARTS[p.slot].name + ' cấp ' + p.tier;
+  add('button', 'Cửa hàng súng', () => { partView = 'buy'; renderParts(); }, partView === 'buy');
+  add('button', 'Ghép súng', () => { partView = 'build'; renderParts(); }, partView === 'build');
+
+  if (partView === 'buy') {
+    add('p', 'Đổi hàng sau ' + left + ' giây').id = 'count';
+    stock.forEach(p => {
+      const cost = PRICE[p.tier];
+      add('button', p.sold ? 'Đã mua' : label(p) + ': ' + cost + ' vàng', () => {
+        if (p.sold || coins < cost) return;
+        coins -= cost;
+        p.sold = true;
+        owned.push({ slot: p.slot, tier: p.tier });
+        renderShop();
+      }, p.sold || coins < cost);
+    });
+    return;
+  }
+  drawGun(add('canvas', ''));
+  Object.entries(PARTS).forEach(([slot, part]) => {
+    const now = equipped[slot] ? 'cấp ' + equipped[slot] : 'trống';
+    add('p', part.name + ' (' + part.info + '): ' + now);
+    const tiers = [...new Set(owned.filter(p => p.slot === slot).map(p => p.tier))];
+    tiers.sort((a, b) => a - b).forEach(tier => {
+      add('button', 'Lắp cấp ' + tier, () => {
+        equipped[slot] = tier;
+        renderParts();
+      }, equipped[slot] === tier);
+    });
+  });
+}
+
+setInterval(() => {
+  if (document.getElementById('menu').hidden) return;
+  left--;
+  if (left <= 0) {
+    rollStock();
+    if (partView === 'buy') renderParts();
+  } else {
+    const el = document.getElementById('count');
+    if (el) el.textContent = 'Đổi hàng sau ' + left + ' giây';
+  }
+}, 1000);
+
+// Phần 17: chế độ sinh tồn
+let survival = false;
+
+// Phần 18: tạm dừng
+let paused = false;
+
+function togglePause() {
+  if (!running && !paused) return;
+  paused = !paused;
+  running = !paused;
+  document.getElementById('pause').textContent = paused ? 'Tiếp' : 'Dừng';
+  if (paused) {
+    save();
+  } else {
+    last = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+document.getElementById('pause').onclick = togglePause;
+
+// Nút tự thua
+document.getElementById('lose').onclick = () => {
+  if (!running && !paused) return;
+  paused = false;
+  document.getElementById('pause').textContent = 'Dừng';
+  lives = 0;
+  hud();
+  gameOver();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) togglePause();
+});
+
+// Phần 19: lưu điểm cao và vàng
+let best = { story: 0, survival: 0 };
+
+function save() {
+  try {
+    localStorage.setItem('phithuyen',
+      JSON.stringify({ coins, gun, extra, best }));
+  } catch (e) {}
+}
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem('phithuyen'));
+    if (data) ({ coins, gun, extra, best } = data);
+  } catch (e) {}
+}
+
+function renderShop() {
+  const box = document.getElementById('shop');
+  save();
+  box.innerHTML = '';
+  const add = (label, onTap, off) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.disabled = off;
+    b.style.cssText = 'margin:4px;padding:8px 12px;font-size:14px';
+    if (off) b.style.opacity = 0.45;
+    b.onclick = () => { onTap(); renderShop(); };
+    box.append(b);
+  };
+  SHIPS.forEach((s, i) => {
+    add((i === shipType ? '✓ ' : '') + s.name, () => shipType = i, false);
+  });
+  add(survival ? 'Chế độ: Sinh tồn' : 'Chế độ: Vượt màn',
+    () => survival = !survival, false);
+  box.append(document.createElement('br'));
+  const gunCost = 20 * (gun + 1);
+  const lifeCost = 30 * (extra + 1);
+  add(gun < 3 ? 'Súng nhanh hơn: ' + gunCost : 'Súng tối đa',
+    () => { coins -= gunCost; gun++; }, gun >= 3 || coins < gunCost);
+  add(extra < 2 ? 'Thêm mạng: ' + lifeCost : 'Mạng tối đa',
+    () => { coins -= lifeCost; extra++; }, extra >= 2 || coins < lifeCost);
+  const p = document.createElement('p');
+  p.textContent = 'Vàng: ' + coins;
+    renderParts();
+  renderRank();
+  renderGems();
+  renderFarm();
+}
+
+function sound(freq, length, type, volume) {
+  if (!audio) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(freq / 3, now + length);
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(now);
+  osc.stop(now + length);
+}
+
+function drawBanner(dt) {
+  if (banner <= 0) return;
+  banner -= dt;
+  ctx.fillStyle = COLORS.star;
+  ctx.font = 'bold 36px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('Màn ' + level, W / 2, H * 0.4);
+}
+
+function updateBoss(dt) {
+  if (!boss) {
+    if (survival || score < nextBoss) return;
+    boss = { type: level % 2 ? 1 : 2, x: W / 2, y: -60, r: 48, hp: 60 + (level - 1) * 60, max: 60 + (level - 1) * 60, age: 0, reload: 2, turn: 0 };
+  }
+  boss.age += dt;
+  if (boss.y < 100) boss.y += 60 * dt;
+  boss.x = W / 2 + Math.sin(boss.age * 0.8) * (W / 2 - 60);
+
+  boss.reload -= dt;
+  if (boss.reload <= 0) bossAttack();
+  if (hit(ship, boss)) damage();
+
+  for (const s of shots) {
+    if (hit(s, boss)) {
+      s.dead = true;
+      boss.hp -= (s.dmg || 1) * (1 + equipped.bayonet * 0.1);
+    }
+  }
+  shots = shots.filter(s => !s.dead);
+
+  if (boss.hp <= 0) {
+    score += 500;
+    boom(boss, '#ff4d6d', 500);
+    boom(boss, '#ffe45e');
+    shake = 24;
+    hud();
+    drops.push({ x: boss.x, y: boss.y, r: 12, type: '+' });
+    boss = null;
+    nextBoss = score + 800;
+    level++;
+    banner = 2;
+    hud();
+  }
+}
+
+function drawBoss() {
+  if (!boss) return;
+  const { x, y } = boss;
+  // gà trắng ở màn lẻ, gà vàng ở màn chẵn
+  const color = boss.type === 2 ? '#ffc94a' : '#fdfbf4';
+  const wing = boss.type === 2 ? '#e8a21c' : '#d9d5ea';
+  const flap = Math.sin(now() * 9) * 16;
+  const oval = (cx, cy, rx, ry, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  glow(x, y, 95, color);
+  // đuôi nhiều màu
+  ['#ff3b4e', '#7aa8ff', '#8dff6a'].forEach((c, i) => {
+    const sway = Math.sin(now() * 3 + i) * 6;
+    poly([[x + 20, y + 10], [x + 62 + sway, y - 34 + i * 16], [x + 34, y + 26]], c);
+  });
+  // chân
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = '#ff9f1c';
+    ctx.fillRect(x + s * 16 - 3, y + 36, 6, 18);
+    poly([[x + s * 16, y + 48], [x + s * 16 - 12, y + 60], [x + s * 16 + 12, y + 60]], '#ff9f1c');
+  }
+  // cánh đập
+  for (const s of [-1, 1]) {
+    poly([[x + s * 34, y - 4], [x + s * 82, y - 14 + flap], [x + s * 70, y + 6 + flap],
+      [x + s * 76, y + 16 + flap], [x + s * 36, y + 24]], wing);
+  }
+  oval(x, y + 10, 46, 36, color);
+  // mào
+  for (const dx of [-12, 0, 12]) {
+    circle({ x: x + dx, y: y - 52 - (dx ? 0 : 6), r: 9 }, '#ff3b4e');
+  }
+  circle({ x, y: y - 26, r: 27 }, color);
+  eye(x - 11, y - 32, 8);
+  eye(x + 11, y - 32, 8);
+  // lông mày giận dữ
+  poly([[x - 21, y - 46], [x - 3, y - 39], [x - 5, y - 36], [x - 22, y - 42]], '#171342');
+  poly([[x + 21, y - 46], [x + 3, y - 39], [x + 5, y - 36], [x + 22, y - 42]], '#171342');
+  // vương miện
+  poly([[x - 18, y - 60], [x - 20, y - 80], [x - 9, y - 70], [x, y - 86],
+    [x + 9, y - 70], [x + 20, y - 80], [x + 18, y - 60]], '#ffd23f');
+  circle({ x, y: y - 68, r: 4 }, '#ff3b4e');
+  // yếm và mỏ
+  oval(x, y - 3, 6, 10, '#ff3b4e');
+  poly([[x - 11, y - 22], [x + 11, y - 22], [x, y - 6]], '#ff9f1c');
+  ctx.fillStyle = '#4a3f7a';
+  ctx.fillRect(12, 18, W - 24, 8);
+  ctx.fillStyle = '#ff4d6d';
+  ctx.fillRect(12, 18, (W - 24) * Math.max(0, boss.hp / boss.max), 8);
+}
+const ITEMS = { C: '#ffe45e', K: '#5ee6d0', '+': '#ff9ac1', x2: '#ffc21a' };
+// Gấp đôi xu trong 15 giây
+let double = 0;
+
+// Siêu chí mạng 0,1%: quét sạch màn hình
+let flash = 0;
+
+function wipe() {
+  for (const f of foes) {
+    score += f.points;
+    boom(f, f.color, f.points);
+  }
+  for (const k of rocks) {
+    score += 10;
+    boom(k, COLORS.rock, 10);
+  }
+  foes = [];
+  rocks = [];
+  bullets = [];
+  if (boss) boss.hp = 0;
+  flash = 1;
+  shake = 30;
+  texts.push({ x: W / 2, y: H / 2, text: 'SIÊU CHÍ MẠNG!!!', life: 1.5 });
+  sound(1000, 1, 'sawtooth', 0.2);
+  hud();
+}
+
+function shoot() {
+  if (Math.random() < 0.001) wipe();
+  // Cú chí mạng: 5% mỗi lần bắn, 12 hướng, sát thương gấp đôi
+  if (Math.random() < 0.05 + Math.min(0.5, equipped.scope * 0.015) + (questBuff > 0 ? 0.1 : 0)) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      shots.push({
+        x: ship.x, y: ship.y, r: 7, crit: true, dmg: 2 + equipped.ammo * 0.6,
+        vx: Math.cos(a) * 450, vy: Math.sin(a) * 450
+      });
+    }
+    texts.push({ x: ship.x, y: ship.y - 30, text: 'CHÍ MẠNG!', life: 0.8 });
+    shake = 8;
+    sound(520, 0.3, 'sawtooth', 0.12);
+  }
+  sound(880, 0.06, 'square', 0.02);
+  const angles = power > 0 ? [-160, -80, 0, 80, 160] : [0];
+  for (const vx of angles) {
+    const side = [[0], [-8, 8], [-12, 0, 12], [-18, -6, 6, 18]][streams()];
+    for (const dx of side) {
+      shots.push({
+        x: ship.x + dx, y: ship.y - 18, vx,
+        r: 4 + Math.min(14, equipped.core) * 0.6,
+        vy: -500 * (1 + Math.min(20, equipped.carrier) * 0.06),
+        dmg: equipped.ammo ? 1 + equipped.ammo * 0.3 : undefined
+      });
+    }
+  }
+}
+
+function updateDrops(dt) {
+  power -= dt;
+  armor -= dt;
+  double -= dt;
+  for (const d of drops) {
+    d.y += 90 * dt;
+    if (hit(ship, d)) {
+      d.dead = true;
+      if (d.type === 'x2') double = 15;
+      if (d.type === 'C') power = 8;
+      if (d.type === 'K') armor = 6;
+      if (d.type === '+') {
+        lives = Math.min(12, lives + 1);
+        hud();
+      }
+    }
+  }
+  drops = drops.filter(d => !d.dead && d.y < H + d.r);
+}
+
+function drawDrops() {
+  ctx.font = 'bold 14px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const d of drops) {
+    circle(d, ITEMS[d.type]);
+    ctx.fillStyle = '#171342';
+    ctx.fillText(d.type, d.x, d.y);
+  }
+  // vòng khiên, nhấp nháy khi sắp hết
+  if (armor > 1.5 || (armor > 0 && Math.floor(armor * 8) % 2)) {
+    ctx.strokeStyle = ITEMS.K;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(ship.x, ship.y, 28, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (power > 0) {
+    ctx.fillStyle = COLORS.shot;
+    ctx.fillRect(12, 8, (W - 24) * (power / 8), 4);
+  }
+}
+
+const TYPES = {
+  // xe tăng và máy bay vũ trụ: xả 40 đạn nhỏ mỗi giây
+  stank: { r: 28, hp: 25, speed: 50, points: 200, color: '#6fbf5a', rate: 0 },
+  splane: { r: 24, hp: 15, speed: 80, points: 150, color: '#5fd4ff', rate: 0 },
+  // mèo: đuổi theo tàu và cắn 3 lần mỗi giây
+  cat: { r: 18, hp: 8, speed: 85, points: 80, color: '#ff9f43', rate: 0 },
+  // lượn qua lại
+  bee: { r: 14, hp: 1, speed: 90, points: 20, color: '#c99bff', rate: 0 },
+  // dừng trên cao rồi bắn theo tàu
+  gunner: { r: 17, hp: 2, speed: 70, points: 40, color: '#ff6fae', rate: 1.8 },
+  // khóa mục tiêu rồi lao xuống
+  diver: { r: 12, hp: 1, speed: 120, points: 30, color: '#8dff6a', rate: 0 },
+  // trâu, bắn 3 tia
+  tank: { r: 26, hp: 6, speed: 40, points: 100, color: '#7aa8ff', rate: 2.4 }
+};
+
+function spawnFoe() {
+  const names = ['bee'];
+  // mỗi loại chỉ 1 chiếc trên màn hình
+  const none = name => !foes.some(f => f.name === name);
+  if (score >= 200 && none('stank')) names.push('stank');
+  if (score >= 400 && none('splane')) names.push('splane');
+  if (score >= 150) names.push('cat');
+  if (score >= 100) names.push('gunner');
+  if (score >= 250) names.push('diver');
+  if (score >= 500) names.push('tank');
+  const name = names[Math.floor(Math.random() * names.length)];
+  const t = TYPES[name];
+  const x = 40 + Math.random() * (W - 80);
+  foes.push({
+    ...t,
+    name,
+    speed: t.speed * (1 + (level - 1) * 0.12),
+    x,
+    baseX: x,
+    y: -t.r,
+    age: 0,
+    reload: 1,
+    stopY: 50 + Math.random() * H * 0.25,
+    vx: 0
+  });
+}
+
+function fire(f, angle) {
+  bullets.push({
+    x: f.x,
+    y: f.y + f.r,
+    r: 5,
+    vx: Math.cos(angle) * (170 + level * 20),
+    vy: Math.sin(angle) * (170 + level * 20)
+  });
+}
+
+function moveFoe(f, dt) {
+  f.age += dt;
+  if (f.name === 'stank' || f.name === 'splane') {
+    const tank = f.name === 'stank';
+    // sau 10 giây thì rút lui xuống dưới
+    if (f.y < (tank ? 90 : 60) || f.age > 10) f.y += f.speed * dt;
+    f.x = tank
+      ? f.baseX + Math.sin(f.age * 0.7) * 50
+      : W / 2 + Math.sin(f.age * 1.4) * (W / 2 - f.r);
+    f.acc = (f.acc || 0) + dt * 40;
+    while (f.acc >= 1) {
+      f.acc--;
+      if (f.y < 20 || f.age > 10) continue;
+      // xe tăng quét hình quạt, máy bay rải thẳng xuống
+      const a = Math.PI / 2 + (tank ? Math.sin(f.age * 2.5) * 0.9 : (Math.random() - 0.5) * 0.3);
+      bullets.push({
+        x: f.x, y: f.y + f.r, r: 2.5, dmg: 0.5,
+        vx: Math.cos(a) * 220, vy: Math.sin(a) * 220
+      });
+    }
+  } else if (f.name === 'cat') {
+    // đuổi 10 giây rồi chán, bỏ đi xuống
+    const a = f.age > 10 ? Math.PI / 2 : Math.atan2(ship.y - f.y, ship.x - f.x);
+    f.x += Math.cos(a) * f.speed * dt;
+    f.y += Math.sin(a) * f.speed * dt;
+    f.bite = (f.bite || 0) - dt;
+    if (f.bite <= 0 && hit(ship, f) && armor <= 0) {
+      f.bite = 1 / 3;
+      lives -= 0.5;
+      shake = 6;
+      sound(300, 0.08, 'square', 0.1);
+      texts.push({ x: ship.x, y: ship.y - 20, text: 'NGOẠM!', life: 0.4 });
+      hud();
+    }
+  } else if (f.name === 'bee') {
+    f.y += f.speed * dt;
+    f.x = f.baseX + Math.sin(f.age * 3) * 60;
+  } else if (f.name === 'diver') {
+    if (f.y < f.stopY) {
+      f.y += f.speed * dt;
+      f.vx = (ship.x - f.x) * 0.8;
+    } else {
+      f.x += f.vx * dt;
+      f.y += f.speed * 2.5 * dt;
+    }
+  } else {
+    // gunner và tank: hạ xuống, đảo ngang, sau 9 giây thì bỏ đi
+    if (f.y < f.stopY || f.age > 9) f.y += f.speed * dt;
+    f.x = f.baseX + Math.sin(f.age) * 40;
+  }
+  f.x = Math.max(f.r, Math.min(W - f.r, f.x));
+
+  f.reload -= dt;
+  if (f.rate && f.reload <= 0 && f.y > 0 && f.y < H * 0.6) {
+    const aim = Math.atan2(ship.y - f.y, ship.x - f.x);
+    fire(f, aim);
+    if (f.name === 'tank') {
+      fire(f, aim - 0.35);
+      fire(f, aim + 0.35);
+    }
+    f.reload = f.rate;
+  }
+}
+
+function damage(amount = 1) {
+  if (shield > 0 || armor > 0) return;
+  shield = 0.5 + cap(equipped.stock) * 0.15;
+  lives -= amount;
+  shake = 14;
+  boom(ship, COLORS.ship);
+  hud();
+}
+
+function updateFoes(dt) {
+  clock += dt;
+  if (!boss) foeTimer -= dt;
+  if (foeTimer <= 0) {
+    spawnFoe();
+    foeTimer = Math.max(survival ? 0.35 : 0.6,
+      2.5 - clock / (survival ? 30 : 60) - (level - 1) * 0.2);
+  }
+
+  for (const f of foes) {
+    moveFoe(f, dt);
+    for (const s of shots) {
+      if (f.hp > 0 && !s.dead && hit(s, f)) {
+        s.dead = true;
+        f.hp -= s.dmg || 1;
+        if (f.hp <= 0) {
+          score += f.points;
+          boom(f, f.color, f.points);
+          if (f.name === 'chick') addPet(rollHen(), 12, 1);
+          // xe tăng luôn rơi đồ, quái khác 20%
+          if (f.name === 'tank' || Math.random() < 0.2) {
+            const type = ['C', 'K', '+', 'x2'][Math.floor(Math.random() * 4)];
+            drops.push({ x: f.x, y: f.y, r: 12, type });
+          }
+          hud();
+        }
+      }
+    }
+    if (f.hp > 0 && f.name !== 'cat' && hit(ship, f)) damage();
+  }
+
+  for (const b of bullets) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    if (b.kind === 'hatch' && (b.age += dt) > 1.1) hatch(b);
+    if (b.dead) continue;
+    if (hit(ship, b)) {
+      b.dead = true;
+      damage(b.dmg);
+    }
+  }
+
+  foes = foes.filter(f => f.hp > 0 && f.y < H + f.r);
+  shots = shots.filter(s => !s.dead);
+  bullets = bullets.filter(
+    b => !b.dead && b.y < H && b.y > 0 && b.x > 0 && b.x < W
+  );
+}
+
+// Đồ họa vẽ hoàn toàn bằng code
+const now = () => performance.now() / 1000;
+
+function poly(points, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  points.forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.fill();
+}
+
+function glow(x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color + 'aa');
+  g.addColorStop(1, color + '00');
+  circle({ x, y, r }, g);
+}
+
+function eye(x, y, r) {
+  circle({ x, y, r }, '#fff');
+  const a = Math.atan2(ship.y - y, ship.x - x);
+  circle({ x: x + Math.cos(a) * r * 0.4, y: y + Math.sin(a) * r * 0.4, r: r * 0.5 }, '#171342');
+}
+
+function drawSky(dt) {
+  glow(W * 0.2, H * 0.3 + Math.sin(now() / 7) * 40, W * 0.7, '#6a3fd0');
+  glow(W * 0.9, H * 0.7, W * 0.6, '#1f7fa8');
+  ctx.fillStyle = COLORS.star;
+  for (const s of stars) {
+    s.y = (s.y + s.speed * dt) % H;
+    ctx.globalAlpha = s.speed / 80;
+    ctx.fillRect(s.x, s.y, 2, s.speed / 12);
+  }
+  ctx.globalAlpha = 1;
+  drawPlanets();
+}
+
+// Hành tinh trôi chậm và sao băng
+function drawPlanets() {
+  const t = now();
+  const planet = (x, speed, r, light, dark) => {
+    const y = (t * speed) % (H + r * 6) - r * 3;
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 2, x, y, r);
+    g.addColorStop(0, light);
+    g.addColorStop(1, dark);
+    ctx.globalAlpha = 0.75;
+    circle({ x, y, r }, g);
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 1.7, r * 0.4, -0.35, -0.3, Math.PI + 0.3);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  planet(W * 0.82, 9, 34, '#ffb27a', '#6a2a6f');
+  planet(W * 0.14, 16, 18, '#8ff0ff', '#1f3f8f');
+  const s = t % 4;
+  if (s < 0.6) {
+    const x = W - s * W * 1.4, y = 40 + s * 260;
+    const g = ctx.createLinearGradient(x, y, x + 70, y - 35);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(1, '#ffffff00');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 70, y - 35);
+    ctx.stroke();
+  }
+}
+
+// nền vẫn chuyển động khi đang ở menu
+let idleLast = 0;
+function idle(time) {
+  if (!running && !paused && !document.getElementById('menu').hidden) {
+    ctx.clearRect(0, 0, W, H);
+    drawSky(Math.min((time - idleLast) / 1000, 0.05));
+  }
+  idleLast = time;
+  requestAnimationFrame(idle);
+}
+requestAnimationFrame(idle);
+
+function drawShot(s) {
+  if (s.henEgg) {
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y, s.r * 0.8, s.r * 1.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  const color = s.crit ? '#ff7a2f' : '#ffe45e';
+  glow(s.x, s.y, s.r * 3, color);
+  // vệt đạn
+  ctx.strokeStyle = color + '88';
+  ctx.lineWidth = s.r;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.y);
+  ctx.lineTo(s.x - (s.vx || 0) * 0.035, s.y - (s.vy ?? -500) * 0.035);
+  ctx.stroke();
+  circle({ x: s.x, y: s.y, r: s.r * 0.8 }, '#fffbe0');
+}
+
+function drawRock(k) {
+  ctx.save();
+  ctx.translate(k.x, k.y);
+  ctx.rotate(now() * (40 / k.r));
+  const edge = [1, 0.8, 1, 0.9, 0.75, 1, 0.85, 0.95].map((m, i) =>
+    [Math.cos(i * 0.785) * k.r * m, Math.sin(i * 0.785) * k.r * m]);
+  poly(edge, COLORS.rock);
+  circle({ x: -k.r * 0.3, y: -k.r * 0.2, r: k.r * 0.22 }, '#b8502f');
+  circle({ x: k.r * 0.3, y: k.r * 0.3, r: k.r * 0.15 }, '#b8502f');
+  ctx.restore();
+}
+
+function drawShip() {
+  const { x, y } = ship;
+  const color = SHIPS[shipType].color;
+  const t = now();
+  const flame = 16 + Math.random() * 12;
+  const grad = (x1, y1, x2, y2, stops) => {
+    const g = ctx.createLinearGradient(x1, y1, x2, y2);
+    stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+    return g;
+  };
+  // hào quang và đuôi lửa
+  glow(x, y, 48, color);
+  poly([[x - 14, y + 16], [x + 14, y + 16], [x, y + 86]],
+    grad(x, y + 16, x, y + 86, [color + 'aa', color + '00']));
+  for (const side of [-9, 9]) {
+    glow(x + side, y + 22, 13, '#ff8a2f');
+    poly([[x + side - 5, y + 16], [x + side, y + 16 + flame], [x + side + 5, y + 16]], '#ffc21a');
+    poly([[x + side - 2, y + 16], [x + side, y + 14 + flame * 0.6], [x + side + 2, y + 16]], '#ffffff');
+  }
+  // hai tầng cánh
+  for (const k of [-1, 1]) {
+    poly([[x + k * 6, y - 8], [x + k * 36, y + 14], [x + k * 34, y + 22], [x + k * 8, y + 12]],
+      grad(x, y, x + k * 36, y + 18, ['#ffffff', color, '#35295f']));
+    poly([[x + k * 8, y + 6], [x + k * 22, y + 24], [x + k * 9, y + 19]], '#35295f');
+    ctx.fillStyle = '#d6d9f0';
+    ctx.fillRect(x + k * 31 - 2, y - 2, 4, 20);
+    // đèn đầu cánh nhấp nháy
+    glow(x + k * 31, y - 3, Math.floor(t * 3) % 2 ? 9 : 5, k < 0 ? '#ff4d6d' : '#8dff6a');
+  }
+  // thân kim loại
+  const hull = grad(x - 13, y, x + 13, y, ['#6b6fa8', '#ffffff', '#aab0d8', '#4a4d80']);
+  poly([[x, y - 34], [x + 8, y - 18], [x + 13, y + 6], [x + 11, y + 18], [x, y + 13],
+    [x - 11, y + 18], [x - 13, y + 6], [x - 8, y - 18]], hull);
+  poly([[x, y - 34], [x + 5, y - 23], [x - 5, y - 23]], color);
+  poly([[x - 2.5, y + 4], [x + 2.5, y + 4], [x, y + 13]], color);
+  // buồng lái kính
+  ctx.fillStyle = grad(x, y - 18, x, y + 2, ['#e8fbff', '#35c6ff', '#122a66']);
+  ctx.beginPath();
+  ctx.ellipse(x, y - 8, 6.5, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  circle({ x: x - 2, y: y - 13, r: 2.2 }, '#ffffff');
+  // vòng năng lượng xoay
+  ctx.strokeStyle = color + '99';
+  ctx.lineWidth = 2;
+  for (const start of [t * 3, t * 3 + Math.PI]) {
+    ctx.beginPath();
+    ctx.arc(x, y, 42, start, start + 1.3);
+    ctx.stroke();
+  }
+  // súng gắn hai bên cánh
+  const barrel = cap(equipped.barrel); const scope = cap(equipped.scope); const core = cap(equipped.core); 
+  if (barrel) {
+    ctx.fillStyle = TIER[equipped.barrel];
+    for (const side of [-1, 1]) {
+      ctx.fillRect(x + side * 16 - 2, y - 6 - barrel * 1.5, 4, 18 + barrel * 1.5);
+    }
+  }
+  if (scope) circle({ x, y: y - 24, r: 2 + scope * 0.4 }, '#ff4d6d');
+  if (core) glow(x, y + 3, 8 + core * 2, TIER[equipped.core]);
+}
+
+function drawFoes() {
+  for (const f of foes) {
+    const { x, y, r } = f;
+    glow(x, y, r * 1.9, f.color);
+    if (f.name === 'bee') {
+      const flap = Math.sin(f.age * 25) * 7;
+      poly([[x, y], [x - r * 1.6, y - 8 + flap], [x - r, y + 6]], '#ffffff99');
+      poly([[x, y], [x + r * 1.6, y - 8 + flap], [x + r, y + 6]], '#ffffff99');
+      circle(f, f.color);
+      ctx.fillStyle = '#35204f';
+      ctx.fillRect(x - r * 0.9, y - 7, r * 1.8, 4);
+      ctx.fillRect(x - r * 0.7, y + 9, r * 1.4, 4);
+      eye(x, y + 3, 5);
+    } else if (f.name === 'gunner') {
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 3, r * 1.3, r * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      eye(x, y - 4, 7);
+      for (let i = -1; i <= 1; i++) {
+        const on = Math.floor(f.age * 6 + i) % 2;
+        circle({ x: x + i * 13, y: y + 6, r: 2.5 }, on ? '#ffe45e' : '#171342');
+      }
+    } else if (f.name === 'chick') {
+      circle(f, f.color);
+      circle({ x, y: y - r, r: 4 }, '#ff3b4e');
+      eye(x - 5, y - 3, 4);
+      eye(x + 5, y - 3, 4);
+      poly([[x - 5, y + 3], [x + 5, y + 3], [x, y + 10]], '#ff9f1c');
+    } else if (f.name === 'stank') {
+      ctx.fillStyle = '#2b3a2a';
+      ctx.fillRect(x - r - 6, y - 18, 12, 40);
+      ctx.fillRect(x + r - 6, y - 18, 12, 40);
+      poly([[x - r + 4, y - 16], [x + r - 4, y - 16], [x + r, y + 14], [x - r, y + 14]], f.color);
+      ctx.fillStyle = '#3f7a35';
+      ctx.fillRect(x - 5, y, 10, r + 8);
+      circle({ x, y: y - 2, r: 15 }, '#8fe07a');
+      eye(x, y - 4, 7);
+    } else if (f.name === 'splane') {
+      poly([[x, y + r + 6], [x + 8, y], [x + r + 16, y - 6], [x + r + 16, y - 14], [x + 6, y - 12],
+        [x + 12, y - r], [x - 12, y - r], [x - 6, y - 12], [x - r - 16, y - 14], [x - r - 16, y - 6], [x - 8, y]], f.color);
+      glow(x, y - r, 14 + Math.random() * 8, '#ff8a2f');
+      circle({ x, y: y + 2, r: 8 }, '#171342');
+      circle({ x: x - 2, y, r: 3 }, '#ffffff');
+    } else if (f.name === 'cat') {
+      poly([[x - 17, y - 4], [x - 14, y - 26], [x - 3, y - 15]], f.color);
+      poly([[x + 17, y - 4], [x + 14, y - 26], [x + 3, y - 15]], f.color);
+      circle(f, f.color);
+      eye(x - 7, y - 4, 5);
+      eye(x + 7, y - 4, 5);
+      // miệng ngoạm 3 lần mỗi giây
+      const open = 3 + Math.abs(Math.sin(f.age * Math.PI * 3)) * 9;
+      circle({ x, y: y + 9, r: open * 0.7 }, '#7a1f3d');
+      poly([[x - 6, y + 9 - open * 0.6], [x - 3, y + 9], [x - 1, y + 9 - open * 0.6]], '#fff');
+      poly([[x + 6, y + 9 - open * 0.6], [x + 3, y + 9], [x + 1, y + 9 - open * 0.6]], '#fff');
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      for (const s of [-1, 1]) {
+        for (const d of [-4, 3]) {
+          ctx.beginPath();
+          ctx.moveTo(x + s * 9, y + 4);
+          ctx.lineTo(x + s * 30, y + 4 + d);
+          ctx.stroke();
+        }
+      }
+    } else if (f.name === 'diver') {
+      poly([[x, y + r * 1.5], [x + r, y - r], [x, y - r * 0.4], [x - r, y - r]], f.color);
+      eye(x, y, 5);
+    } else {
+      poly([[x - r, y - r * 0.5], [x, y - r], [x + r, y - r * 0.5],
+        [x + r, y + r * 0.5], [x, y + r], [x - r, y + r * 0.5]], f.color);
+      ctx.fillStyle = '#3b4f8f';
+      ctx.fillRect(x - 4, y + 4, 8, r);
+      eye(x, y - 3, 10);
+    }
+    // ánh bóng và thanh máu
+    circle({ x: x - r * 0.45, y: y - r * 0.45, r: r * 0.18 }, '#ffffffaa');
+    f.max = f.max || f.hp;
+    if (f.max > 2) {
+      ctx.fillStyle = '#00000088';
+      ctx.fillRect(x - r, y - r - 14, r * 2, 5);
+      ctx.fillStyle = '#8dff6a';
+      ctx.fillRect(x - r, y - r - 14, r * 2 * Math.max(0, f.hp / f.max), 5);
+    }
+  }
+  for (const b of bullets) {
+    if (!b.kind) {
+      circle(b, '#ff4d6d');
+      continue;
+    }
+    if (b.kind === 'bomb') {
+      glow(b.x, b.y, 26 + Math.sin(now() * 14) * 6, '#ff4d6d');
+      circle(b, b.color);
+      circle({ x: b.x - 4, y: b.y - 4, r: 3 }, '#8b87b0');
+      ctx.fillStyle = '#b08a5c';
+      ctx.fillRect(b.x - 2, b.y - b.r - 6, 4, 7);
+      glow(b.x, b.y - b.r - 8, 7 + Math.random() * 5, '#ffe45e');
+      continue;
+    }
+    glow(b.x, b.y, b.r * 2.2, b.color.slice(0, 7));
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, b.r * 0.8, b.r * 1.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    circle({ x: b.x - b.r * 0.25, y: b.y - b.r * 0.4, r: b.r * 0.22 }, '#ffffffcc');
+  }
+}
+
+function circle(o, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function draw(dt) {
+  ctx.clearRect(0, 0, W, H);
+  drawSky(dt);
+  shots.forEach(drawShot);
+  rocks.forEach(drawRock);
+  drawFoes();
+  drawBoss();
+  drawDrops();
+  drawCoins();
+  drawAmmo();
+  drawPets();
+  drawBanner(dt);
+  drawEffects(dt);
+
+  // Tàu nhấp nháy khi vừa trúng đạn
+  if (shield > 0 && Math.floor(shield * 10) % 2) return;
+  drawShip();
+}
+
+function loop(time) {
+  if (!running) return;
+  const dt = Math.min((time - last) / 1000, 0.05);
+  last = time;
+  update(dt);
+  draw(dt);
+  requestAnimationFrame(loop);
+}
+
+function gameOver() {
+  running = false;
+  $('title').textContent = 'Tàu nổ rồi';
+  const mode = survival ? 'survival' : 'story';
+  best[mode] = Math.max(best[mode], score);
+  addRun();
+  giftHen();
+  canvas.style.transform = '';
+  $('note').textContent =
+    'Bạn được ' + score + ' điểm. Kỷ lục: ' + best[mode] + '.';
+  $('play').textContent = 'Chơi lại';
+  $('menu').hidden = false;
+  renderShop();
+}
+
+function move(e) {
+  if (!running) return;
+  const box = canvas.getBoundingClientRect();
+  ship.x = Math.max(18, Math.min(W - 18, e.clientX - box.left));
+  ship.y = Math.max(20, Math.min(H - 20, e.clientY - box.top - 40));
+}
+
+canvas.addEventListener('pointerdown', move);
+canvas.addEventListener('pointermove', move);
+window.addEventListener('resize', () => {
+  resize();
+  if (ship) {
+    ship.x = Math.min(ship.x, W - 18);
+    ship.y = Math.min(ship.y, H - 20);
+  }
+});
+
+$('play').addEventListener('click', () => {
+  $('menu').hidden = true;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!audio && Audio) audio = new Audio();
+  if (audio) audio.resume();
+  reset();
+  running = true;
+  last = performance.now();
+  requestAnimationFrame(loop);
+});
+
+resize();
+load();
+
+// Số xu và kim cương luôn hiện trên đầu
+function showWallet() {
+  $('wallet').textContent = '🪙 ' + coins + ' xu   💎 ' + gems.count;
+}
+setInterval(showWallet, 200);
+renderShop();
+
+// ===== NÔNG TRẠI =====
+const F=(()=>{
+const GROW_SECONDS=60;
+// 24 loại cây x 5 độ hiếm = 120 hạt giống
+const PLANTS="corn:🌽:Ngô rice:🌾:Lúa carrot:🥕:Cà_rốt pumpkin:🎃:Bí_đỏ watermelon:🍉:Dưa_hấu tomato:🍅:Cà_chua potato:🥔:Khoai_tây sweet:🍠:Khoai_lang onion:🧅:Hành garlic:🧄:Tỏi chili:🌶️:Ớt pepper:🫑:Ớt_chuông cucumber:🥒:Dưa_leo cabbage:🥬:Cải broccoli:🥦:Súp_lơ eggplant:🍆:Cà_tím strawberry:🍓:Dâu grape:🍇:Nho banana:🍌:Chuối pineapple:🍍:Dứa mango:🥭:Xoài peach:🍑:Đào lemon:🍋:Chanh peanut:🥜:Đậu_phộng".split(" ");
+const GRADES=[
+  {name:"",weight:60,value:1},
+  {name:"hiếm",weight:25,value:2},
+  {name:"siêu hiếm",weight:10,value:4},
+  {name:"sử thi",weight:4,value:8},
+  {name:"huyền thoại",weight:1,value:20}
+];
+const COLORS_GRADE=["#888","#2f7fe0","#9b4fd6","#e0405f","#e09000"];
+const crops={};
+PLANTS.forEach((text,i)=>{
+  const [key,icon,name]=text.split(":");
+  GRADES.forEach((g,r)=>{
+    crops[r?key+"_"+r:key]={
+      key,icon,grade:r,
+      name:(name.replace("_"," ")+" "+g.name).trim(),
+      price:(20+i%6*4)*g.value
+    };
+  });
+});
+const ROLL_COST=30;
+
+const newGame=()=>({
+  coins:500,land:5,
+  seeds:{corn:3,rice:3,carrot:2},
+  goods:{},plots:Array(5).fill(null),selected:"corn"
+});
+// xu dùng chung với phi thuyền
+function link(g){
+  delete g.coins;
+  Object.defineProperty(g,"coins",{get:()=>coins,set:v=>{coins=v;window.save();}});
+  return g;
+}
+let game=link(newGame());
+
+// nông sản nuôi gà của phi thuyền
+function pickHen(i){
+  farm.pick=i;
+  renderShop();
+  render();
+}
+
+// món đắt thì gà lên nhiều cấp hơn
+function feedHen(id){
+  if(farm.pick<0)return notify("Chưa có gà. Chơi 1 ván phi thuyền để được tặng!");
+  if(!(game.goods[id]>0))return notify("Hết "+crops[id].name+" rồi!");
+  const gain=Math.ceil(crops[id].price/40);
+  game.goods[id]--;
+  farm.levels[farm.pick]+=gain;
+  renderShop();
+  notify(HENS[farm.pick].name+" ăn "+crops[id].name+", lên "+gain+" cấp!");
+  render();
+}
+
+const $=id=>document.getElementById(id);
+// thông báo hiện 5 giây, giây cuối mờ dần rồi biến mất
+let noteTimers=[];
+function notify(s){
+  const el=$("f-message");
+  noteTimers.forEach(clearTimeout);
+  el.style.transition="none";
+  el.style.opacity=1;
+  el.textContent=s;
+  noteTimers=[
+    setTimeout(()=>{
+      el.style.transition="opacity 1.5s, transform 1.5s";
+      el.style.opacity=0;
+      el.style.transform="translateY(12px)";
+    },3500),
+    setTimeout(()=>{el.textContent="";},5000)
+  ];
+  el.style.transform="none";
+}
+
+function buySeed(times){
+  const cost=ROLL_COST*times;
+  if(game.coins<cost)return notify("Không đủ "+cost+" xu!");
+  game.coins-=cost;
+  const got=[];
+  for(let n=0;n<times;n++){
+    let roll=Math.random()*100;
+    const r=GRADES.findIndex(g=>(roll-=g.weight)<0);
+    const key=PLANTS[Math.floor(Math.random()*PLANTS.length)].split(":")[0];
+    const id=r?key+"_"+r:key;
+    game.seeds[id]=(game.seeds[id]||0)+1;
+    got.push(crops[id].icon+" "+crops[id].name);
+  }
+  notify("Trúng: "+got.join(", "));
+  render();
+}
+
+function selectCrop(id){
+  game.selected=id;
+  notify("Đã chọn trồng "+crops[id].name);
+  render();
+}
+
+// Code trồng cây: tốn 1 hạt giống, ghi lại giờ trồng
+function sow(i){
+  // hết loại đang chọn thì lấy loại khác còn trong túi
+  if(!(game.seeds[game.selected]>0)){
+    game.selected=Object.keys(game.seeds).find(k=>game.seeds[k]>0)||game.selected;
+  }
+  const id=game.selected;
+  if(game.plots[i]||!(game.seeds[id]>0))return false;
+  game.seeds[id]--;
+  if(Math.random()*100<risk())return "fail";
+  game.plots[i]={id,plantedAt:Date.now(),watered:!!upg().sprinkler,q:rollQuality()};
+  return true;
+}
+
+function plant(i){
+  const result=sow(i);
+  notify(result==="fail"?"🥀 Trồng thất bại, mất 1 hạt!":result?"Đã trồng "+crops[game.selected].name:"Không đủ hạt giống!");
+  render();
+}
+
+function plantAll(){
+  let count=0;
+  let fails=0;
+  game.plots.forEach((p,i)=>{
+    const result=sow(i);
+    if(result==="fail")fails++;
+    else if(result)count++;
+  });
+  notify(count||fails?"Đã trồng "+count+" cây, thất bại "+fails:"Hết ô trống hoặc hết hạt giống!");
+  render();
+}
+
+function progress(p){
+  const duration=growTime(p)*1000;
+  return Math.min(100,(Date.now()-p.plantedAt)/duration*100);
+}
+
+function reap(i){
+  const p=game.plots[i];
+  if(!p||progress(p)<100)return false;
+  const amount=p.q?QUALITY[p.q].amount:1;
+  game.goods[p.id]=(game.goods[p.id]||0)+amount;
+  pro().harvests+=amount;
+  addXP(20*(crops[p.id].grade+1)*amount);
+  game.plots[i]=null;
+  return true;
+}
+
+function harvest(i){
+  if(reap(i))notify("Thu hoạch thành công!");
+  render();
+}
+
+function harvestAll(){
+  let count=0;
+  game.plots.forEach((p,i)=>{if(reap(i))count++;});
+  notify(count?"Đã thu hoạch "+count+" cây":"Chưa có cây nào chín!");
+  render();
+}
+
+function water(i){
+  const p=game.plots[i];
+  if(!p||p.watered)return;
+  p.watered=true;
+  notify("Đã tưới nước! Cây lớn nhanh hơn 20%.");
+  render();
+}
+
+function sellAll(){
+  let total=0;
+  for(const id in game.goods){
+    total+=game.goods[id]*crops[id].price;
+    game.goods[id]=0;
+  }
+  if(!total)return notify("Chưa có nông sản để bán!");
+  total=Math.round(total*(1+0.1*upg().market+0.02*(pro().level-1)+0.5*pro().rebirth+(weather===3?0.2:0)));
+  game.coins+=total;
+  notify("Đã bán nông sản, nhận "+total+" xu!");
+  render();
+}
+
+// lần mua thứ n giá 50×n (bắt đầu có 5 ô)
+const landCost=()=>50*(game.land-4);
+
+// hình ô đất và cây, vẽ bằng code
+// tỉ lệ trồng thất bại 1–10%, đổi mỗi phút
+let failRate=rand(1,10);
+setInterval(()=>{failRate=rand(1,10);render();},60000);
+
+function art(id,percent){
+  const leaf=(x,y,a)=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="4" fill="#5ccf4a" transform="rotate(${a} ${x} ${y})"/>`;
+  const fruit={
+    corn:'<ellipse cx="50" cy="30" rx="10" ry="22" fill="#ffd23f"/><path d="M45 14v32M50 9v42M55 14v32M41 22h18M40 30h20M41 38h18" stroke="#e0a100"/><path d="M50 56Q30 50 34 22Q46 36 50 56Q70 50 66 22Q54 36 50 56" fill="#3fae3a"/>',
+    rice:'<path d="M50 56Q48 30 32 18M50 56Q50 28 52 10M50 56Q56 32 72 20" stroke="#c9a227" stroke-width="3" fill="none"/><g fill="#ffdc5e"><circle cx="32" cy="18" r="5"/><circle cx="36" cy="26" r="5"/><circle cx="52" cy="11" r="5"/><circle cx="51" cy="21" r="5"/><circle cx="72" cy="20" r="5"/><circle cx="66" cy="28" r="5"/></g>',
+    carrot:'<path d="M38 30h24L50 62Z" fill="#ff8a1f"/><path d="M43 38h9M47 47h7" stroke="#c75d00" stroke-width="2"/>'+leaf(42,20,55)+leaf(50,17,90)+leaf(58,20,125),
+    pumpkin:'<g fill="#ff8a1f" stroke="#c75d00" stroke-width="2"><ellipse cx="36" cy="42" rx="15" ry="18"/><ellipse cx="64" cy="42" rx="15" ry="18"/><ellipse cx="50" cy="42" rx="15" ry="20"/></g><path d="M50 23q0-10 9-12" stroke="#3f7d2a" stroke-width="5" fill="none"/>',
+    watermelon:'<ellipse cx="50" cy="40" rx="32" ry="21" fill="#2f9e44"/><path d="M30 24q-9 16 0 32M43 20q-7 20 0 40M57 20q7 20 0 40M70 24q9 16 0 32" stroke="#145a26" stroke-width="4" fill="none"/>'
+  };
+  // mỗi cây một vẻ: hình riêng cho từng loại
+  const E=(x,y,rx,ry,f,a=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`;
+  const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+  const L=(d,s,w=3)=>`<path d="${d}" stroke="${s}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const green='#3fae3a';
+  Object.assign(fruit,{
+    tomato:L('M50 56V20M50 34H32M50 28H68',green)+E(32,44,11,10,'#ff4b3e')+E(68,38,11,10,'#ff4b3e')+E(50,50,12,11,'#e8352a'),
+    potato:E(36,50,16,12,'#c89b5a',-15)+E(62,48,18,13,'#d8ae6c',12)+E(32,47,2,2,'#8a6330')+E(66,45,2,2,'#8a6330')+L('M50 36V16M50 24l-12-8M50 22l12-8',green),
+    sweet:P('M16 46Q36 26 64 40Q86 50 88 58Q60 66 40 58Q20 56 16 46Z','#b4456a')+L('M50 34Q40 16 24 14M50 34Q62 14 80 18',green)+E(24,14,9,6,green)+E(80,18,9,6,green),
+    onion:P('M50 16Q52 28 68 34Q82 56 50 60Q18 56 32 34Q48 28 50 16Z','#c56ab8')+L('M42 32Q32 46 42 58M58 32Q68 46 58 58','#8e3f86',2)+L('M50 18L42 4M50 18L60 6',green),
+    garlic:P('M50 14Q54 28 70 36Q80 58 50 60Q20 58 30 36Q46 28 50 14Z','#f4efe6')+L('M42 32Q34 48 42 58M50 28V60M58 32Q66 48 58 58','#b9a8c8',2),
+    chili:P('M34 18Q62 24 58 44Q54 62 30 62Q48 52 44 40Q40 28 34 18Z','#e81f1f')+P('M56 20Q84 30 76 48Q70 60 56 62Q68 48 64 38Q60 28 56 20Z','#ff6a1f')+L('M34 18l-6-10M56 20l2-12',green,4),
+    pepper:E(38,40,15,20,'#ffc61a')+E(62,40,15,20,'#ffc61a')+E(50,42,14,21,'#ffd84a')+L('M50 22V10','#3f7d2a',6),
+    cucumber:E(42,38,8,26,'#4caf3f',35)+E(64,42,8,22,'#2f8f34',-25)+E(42,30,1.5,1.5,'#d8ffb0')+E(48,40,1.5,1.5,'#d8ffb0')+E(64,40,1.5,1.5,'#d8ffb0'),
+    cabbage:E(28,44,16,18,'#6fc24a',-35)+E(72,44,16,18,'#6fc24a',35)+E(50,40,22,22,'#a5e06a')+L('M50 20Q34 40 50 60M50 34Q64 40 66 52','#6fae3f',2),
+    broccoli:P('M42 62L46 38H54L58 62Z','#9ccc65')+E(32,34,14,14,'#2e7d32')+E(68,34,14,14,'#2e7d32')+E(50,24,18,17,'#388e3c')+E(44,20,4,4,'#66bb6a')+E(60,30,4,4,'#66bb6a'),
+    eggplant:P('M56 16Q66 22 64 36Q82 58 54 62Q28 62 34 46Q48 40 50 22Z','#6a2f9e')+P('M44 20L56 8L68 24L58 20L54 28L50 20Z',green)+E(46,48,3,8,'#b98ae0',30),
+    strawberry:P('M50 62Q24 42 28 28Q40 18 50 28Q60 18 72 28Q76 42 50 62Z','#ff2f55')+P('M34 24L50 12L66 24L50 28Z',green)+E(40,36,1.5,2,'#ffe66b')+E(58,36,1.5,2,'#ffe66b')+E(50,46,1.5,2,'#ffe66b'),
+    grape:[[36,26],[50,26],[64,26],[43,38],[57,38],[50,50]].map(([x,y])=>E(x,y,8,8,'#7b3fc0')+E(x-2,y-3,2,2,'#d6b3ff')).join('')+L('M50 20V6M50 10l14-4',green),
+    banana:L('M22 20Q34 58 72 54','#ffd21f',11)+L('M32 16Q46 46 80 40','#ffe14f',11)+L('M42 12Q58 32 84 26','#ffd21f',10)+L('M22 20l-4-8M32 16l-4-8M42 12l-4-8','#7a5a1e',5),
+    pineapple:E(50,42,18,21,'#f2b01e')+L('M36 30l28 26M36 44l20 18M46 22l20 20M64 30L36 56M64 44L44 62M54 22L34 42','#b9750c',1.5)+P('M38 24L30 4L45 16L50 0L55 16L70 4L62 24Z','#2f9e44'),
+    mango:P('M30 24Q62 6 74 34Q82 62 50 62Q18 56 30 24Z','#ffb21f')+E(62,36,10,16,'#ff7a2f',-25)+L('M40 20l-4-10',green,4)+E(48,12,12,5,green,-20),
+    peach:E(40,40,19,20,'#ff9a8a')+E(60,40,19,20,'#ffb59a')+L('M50 22Q44 40 50 60','#e0605a',2)+E(64,18,12,5,green,-30),
+    lemon:P('M16 40Q24 18 52 20Q76 22 86 40Q76 62 50 60Q24 58 16 40Z','#ffe83a')+E(40,32,8,4,'#fffbc0',-20)+E(62,16,12,5,green,-20),
+    peanut:P('M24 52Q16 36 32 32Q42 34 46 30Q56 16 70 24Q80 38 66 46Q56 46 52 52Q42 66 24 52Z','#d9a866')+L('M30 42l8 10M56 26l10 12M42 40l8 6','#a9753c',2)
+  });
+  // cây non cũng khác nhau: thân thảo, cây gỗ, dây leo, củ, bắp, bụi
+  const young=(key,top)=>{
+    const hue=85+PLANTS.findIndex(t=>t.startsWith(key+':'))*3;
+    const lc=`hsl(${hue},60%,45%)`;
+    if(['rice','corn','onion','garlic'].includes(key))
+      return L(`M50 56Q46 ${top+10} 32 ${top}M50 56V${top-6}M50 56Q54 ${top+10} 68 ${top+2}`,lc,4);
+    if(['banana','mango','peach','lemon'].includes(key))
+      return L(`M50 58V${top+8}`,'#8a5a2b',7)+E(38,top+8,13,11,lc)+E(62,top+8,13,11,lc)+E(50,top,15,13,lc);
+    if(['grape','cucumber','watermelon','pumpkin','strawberry','sweet'].includes(key))
+      return L(`M16 56Q34 ${top+8} 50 52T86 ${top+10}`,lc)+E(30,top+18,9,7,lc,-20)+E(54,48,9,7,lc,30)+E(76,top+14,9,7,lc);
+    if(['carrot','potato','peanut'].includes(key))
+      return L(`M50 56L36 ${top}M50 56V${top-4}M50 56L64 ${top}`,lc,2)+E(36,top,8,4,lc,50)+E(50,top-4,4,9,lc)+E(64,top,8,4,lc,-50);
+    if(['cabbage','broccoli'].includes(key))
+      return E(36,50,14,9,lc,30)+E(64,50,14,9,lc,-30)+E(50,46,12,56-top,lc);
+    return L(`M50 56V${top}`,'#2f7d2a',4)+E(38,top+10,11,5,lc,30)+E(62,top+6,11,5,lc,-30)+E(50,top,7,10,lc);
+  };
+  let plant='';
+  if(id){
+    const c=crops[id];
+    if(percent>=100)plant=(c.grade?`<circle cx="50" cy="34" r="30" fill="${COLORS_GRADE[c.grade]}" opacity=".6"/>`:"")+
+      (fruit[c.key]||`<text x="50" y="50" font-size="42" text-anchor="middle">${c.icon}</text>`);
+    else if(percent<30)plant='<circle cx="50" cy="52" r="4" fill="#f2e2b0"/>'+leaf(50,45,70);
+    else{
+      const top=48-percent*0.3;
+      plant=young(c.key,top);
+    }
+  }
+  return `<svg viewBox="0 0 100 74" width="100%" height="90"><ellipse cx="50" cy="60" rx="46" ry="13" fill="#5b3a1e"/><path d="M14 58q36-10 72 0M20 65q30-8 60 0" stroke="#3d2612" stroke-width="2" fill="none"/>${plant}</svg>`;
+}
+
+// nâng cấp khu vườn
+const UPGRADES={
+  fert:{name:"🧪 Phân bón",info:"cây chín nhanh hơn 8%",max:5},
+  fence:{name:"🚧 Hàng rào",info:"giảm 2% trồng thất bại",max:5},
+  market:{name:"🏪 Quầy hàng",info:"bán được thêm 10%",max:5},
+  sprinkler:{name:"💦 Vòi tưới",info:"tự tưới khi trồng",max:1},
+  robot:{name:"🤖 Robot",info:"tự thu hoạch",max:1}
+};
+const upg=()=>(game.up={fert:0,fence:0,market:0,sprinkler:0,robot:0,...game.up});
+
+// cấp nông dân, thời tiết, phẩm chất, thành tựu, tái sinh
+const pro=()=>(game.pro={xp:0,level:1,harvests:0,rebirth:0,done:[],...game.pro});
+const QUALITY={
+  silver:{name:"✨ Bạc",chance:10,amount:2},
+  gold:{name:"🌟 Vàng",chance:3,amount:3},
+  diamond:{name:"💎 Kim cương",chance:0.5,amount:5}
+};
+function rollQuality(){
+  let roll=Math.random()*100;
+  return ["diamond","gold","silver"].find(k=>(roll-=QUALITY[k].chance)<0)||"";
+}
+
+const WEATHERS=[
+  ["☀️ Nắng","bình thường"],["🌧️ Mưa","cây lớn nhanh x1,5"],
+  ["🌩️ Bão","trồng dễ thất bại thêm 5%"],["🌈 Cầu vồng","bán được thêm 20%"]
+];
+let weather=0;
+setInterval(()=>{weather=rand(0,3);},60000);
+
+function addXP(amount){
+  const s=pro();
+  s.xp+=amount;
+  while(s.xp>=s.level*100){
+    s.xp-=s.level*100;
+    s.level++;
+    game.coins+=s.level*50;
+    notify("🎉 Lên cấp "+s.level+", thưởng "+s.level*50+" xu!");
+  }
+}
+
+const GOALS=[
+  ["Thu hoạch đầu tiên",()=>pro().harvests>=1,1],
+  ["Thu hoạch 50 nông sản",()=>pro().harvests>=50,3],
+  ["Thu hoạch 500 nông sản",()=>pro().harvests>=500,10],
+  ["Đạt cấp 5",()=>pro().level>=5,3],
+  ["Có 12 ô đất",()=>game.land>=12,5],
+  ["Có 10.000 xu",()=>game.coins>=10000,10]
+];
+function checkGoals(){
+  GOALS.forEach(([name,ok,prize],i)=>{
+    if(pro().done.includes(i)||!ok())return;
+    pro().done.push(i);
+    gems.count+=prize;
+    renderGems();
+    notify("🏆 "+name+": thưởng "+prize+" kim cương!");
+  });
+}
+
+// mỗi giây: mưa giúp cây lớn, robot thu hoạch, xét thành tựu
+setInterval(()=>{
+  if(weather===1)game.plots.forEach(p=>{if(p)p.plantedAt-=500;});
+  if(upg().robot)game.plots.forEach((p,i)=>reap(i));
+  checkGoals();
+},1000);
+
+let sureRebirth=0;
+function rebirth(){
+  if(pro().level<10||game.land<12)return notify("Cần cấp 10 và 12 ô đất!");
+  if(Date.now()-sureRebirth>3000){
+    sureRebirth=Date.now();
+    return notify("Bấm lần nữa: mất đất, nâng cấp, hạt, nông sản. Xu vẫn giữ.");
+  }
+  const s=pro();
+  Object.assign(game,{land:5,plots:Array(5).fill(null),seeds:{corn:3,rice:3,carrot:2},goods:{},up:{}});
+  Object.assign(s,{xp:0,level:1,rebirth:s.rebirth+1});
+  gems.count+=10;
+  renderGems();
+  notify("🌟 Tái sinh lần "+s.rebirth+"!");
+  render();
+}
+const growTime=p=>GROW_SECONDS*(p.watered?0.8:1)*(1-0.08*upg().fert);
+const risk=()=>Math.max(0,failRate+(weather===2?5:0)-2*upg().fence);
+
+function upgrade(key,money){
+  const level=upg()[key];
+  if(level>=UPGRADES[key].max)return;
+  if(money==="xu"){
+    const cost=200*(level+1);
+    if(game.coins<cost)return notify("Không đủ "+cost+" xu!");
+    game.coins-=cost;
+  }else{
+    const cost=level+1;
+    if(gems.count<cost)return notify("Không đủ "+cost+" kim cương!");
+    gems.count-=cost;
+    renderGems();
+  }
+  upg()[key]++;
+  notify("Đã nâng "+UPGRADES[key].name+" lên cấp "+upg()[key]);
+  render();
+}
+
+function expand(){
+  const cost=landCost();
+  if(game.coins<cost)return notify("Không đủ "+cost+" xu!");
+  game.coins-=cost;
+  game.land++;
+  game.plots.push(null);
+  notify("Đã mở rộng thêm 1 ô đất!");
+  render();
+}
+
+function save(){
+  try{
+    localStorage.setItem("phithuyen-nongtrai",JSON.stringify(game));
+    notify("Đã lưu nông trại!");
+  }catch(e){notify("Máy không cho lưu!");}
+}
+
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem("phithuyen-nongtrai"));
+    if(data&&data.plots&&data.seeds){
+      delete data.coins;
+      game=link(data);
+      game.goods=game.goods||{};
+      game.selected=game.selected||"corn";
+      game.plots=Array.from({length:game.land},(_,i)=>game.plots[i]||null);
+    }
+  }catch(e){}
+}
+
+// Bấm 2 lần để chơi lại
+let sure=0;
+function resetGame(button){
+  if(Date.now()-sure>3000){
+    sure=Date.now();
+    return notify("Bấm Chơi lại lần nữa để xóa nông trại.");
+  }
+  sure=0;
+  try{localStorage.removeItem("phithuyen-nongtrai");}catch(e){}
+  game=link(newGame());
+  notify("Đã tạo nông trại mới!");
+  render();
+}
+
+// Chỉ thay nội dung khi có đổi, để bấm nút không bị hụt
+function setHTML(id,html){
+  const el=$(id);
+  if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html;}
+}
+
+function render(){
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  $("f-coins").textContent=game.coins;
+  $("f-buy").textContent="🏗️ Mua ô đất: "+landCost()+" xu";
+  $("f-fail").textContent="🥀 Tỉ lệ trồng thất bại lúc này: "+risk()+"%";
+  setHTML("f-up","<h3>⭐ Nâng cấp khu vườn</h3>"+Object.entries(UPGRADES).map(([key,u])=>{
+    const level=upg()[key];
+    return `<p><b>${u.name}</b> cấp ${level}/${u.max}: ${u.info}<br>`+(level>=u.max?"Đã tối đa":
+      `<button onclick="F.upgrade('${key}','xu')">${200*(level+1)} xu</button>
+       <button onclick="F.upgrade('${key}','kc')">${level+1} 💎</button>`)+"</p>";
+  }).join(""));
+  $("f-land").textContent=game.land;
+  setHTML("f-extra",`<h3>👨‍🌾 Nông dân cấp ${pro().level} (XP ${pro().xp}/${pro().level*100})</h3>
+    <div class="bar"><div style="width:${pro().xp/pro().level}%"></div></div>
+    <p>${WEATHERS[weather][0]}: ${WEATHERS[weather][1]}</p>
+    <button onclick="F.rebirth()">🌟 Tái sinh (đã ${pro().rebirth} lần): bán +50%, thưởng 10 💎</button>
+    <h3>🏆 Thành tựu</h3>`+GOALS.map(([name,ok,prize],i)=>
+    `<div>${pro().done.includes(i)?"🏆":"🔒"} ${name} (${prize} 💎)</div>`).join(""));
+  $("f-seeds").textContent=sum(game.seeds);
+  $("f-goods").textContent=sum(game.goods);
+
+  setHTML("f-shop",`<p>Mỗi hạt ${ROLL_COST} xu, ra 1 trong 120 loại</p>
+    <button onclick="F.buySeed(1)">🎲 Random 1 hạt</button>
+    <button onclick="F.buySeed(10)">🎲 Random 10 hạt</button>
+    <p>${GRADES.map((g,r)=>`<span style="color:${COLORS_GRADE[r]}">${g.name||"thường"} ${g.weight}%</span>`).join(" · ")}</p>
+    <b>Túi hạt giống:</b><br>`+Object.keys(game.seeds).filter(id=>game.seeds[id]>0).map(id=>`
+    <button class="${game.selected===id?"picked":""}" onclick="F.selectCrop('${id}')">
+    ${crops[id].icon} ${crops[id].name} ×${game.seeds[id]}</button>`).join(""));
+
+  setHTML("f-plots",game.plots.map((p,i)=>{
+    if(!p)return `<div class="plot">${art()}<b>Ô đất ${i+1}</b>
+      <br><button onclick="F.plant(${i})">🌱 Trồng cây</button></div>`;
+    const c=crops[p.id];
+    const percent=Math.floor(progress(p));
+    const left=Math.ceil(growTime(p)*(1-progress(p)/100));
+    const done=percent>=100;
+    return `<div class="plot">
+      ${art(p.id,percent)}<div>${p.q?QUALITY[p.q].name:""}</div><b>${c.name}</b>
+      <p>${done?"Đã trưởng thành!":"Còn "+left+" giây"}</p>
+      <div class="bar"><div style="width:${percent}%"></div></div>
+      ${done?`<button onclick="F.harvest(${i})">🌾 Thu hoạch</button>`:
+      `<button onclick="F.water(${i})" ${p.watered?"disabled":""}>💧 ${p.watered?"Đã tưới":"Tưới nước"}</button>`}
+    </div>`;
+  }).join(""));
+
+  setHTML("f-market",
+    "<p><b>🐔 Chọn gà để cho ăn:</b></p>"+
+    (HENS.map((h,i)=>farm.levels[i]?`<button class="${farm.pick===i?"picked":""}" onclick="F.pickHen(${i})">${h.name} cấp ${farm.levels[i]}</button>`:"").join("")||"<p>Chưa có gà.</p>")+
+    Object.entries(crops).filter(([id])=>game.goods[id]>0).map(([id,c])=>`
+    <p>${c.icon} ${c.name}: ${game.goods[id]||0} sản phẩm – ${c.price} xu/cái
+    <button ${game.goods[id]>0?"":"disabled"} onclick="F.feedHen('${id}')">🐔 Cho gà ăn</button></p>`).join(""));
+}
+
+load();
+render();
+setInterval(render,500);
+// tự lưu toàn bộ mỗi giây
+setInterval(()=>{
+  try{
+    window.save();
+    localStorage.setItem("phithuyen-nongtrai",JSON.stringify(game));
+    localStorage.setItem("phithuyen-ga",JSON.stringify(farm));
+    localStorage.setItem("phithuyen-kc",JSON.stringify(gems));
+    localStorage.setItem("phithuyen-sung",JSON.stringify({owned,equipped}));
+  }catch(e){}
+},1000);
+return {buySeed,selectCrop,plantAll,plant,harvestAll,harvest,water,sellAll,feedHen,pickHen,upgrade,rebirth,expand,save,resetGame,render};
+})();
+
+// nhạc nông trại: nhẹ nhàng, vui tươi
+const FARM_SONG=[523,659,784,659,880,784,659,0,587,698,880,698,784,659,523,0];
+let farmStep=0;
+setInterval(()=>{
+  if(!audio||document.hidden||!document.body.classList.contains('farming'))return;
+  const i=farmStep++%16;
+  if(FARM_SONG[i])tone(FARM_SONG[i],0.45,'triangle',0.05);
+  if(i%4===0)tone([131,175,147,196][Math.floor(farmStep/16)%4],1.2,'sine',0.07);
+},300);
+
+function showChickenBay(){
+  if(running)togglePause();
+  document.body.classList.remove('farming');
+  document.body.classList.add('chickenbay');
+  $('nongtrai').hidden=true;
+  $('chickenbay').hidden=false;
+}
+function showTab(farming){
+  document.body.classList.remove('chickenbay');
+  $('chickenbay').hidden=true;
+  if(farming){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!audio&&Audio)audio=new Audio();
+    if(audio)audio.resume();
+  }
+  if(farming&&running)togglePause();
+  document.body.classList.toggle('farming',farming);
+  $('nongtrai').hidden=!farming;
+  if(farming)F.render(); else { resize(); renderShop(); }
+}
+</script>
+</body>
+</html>

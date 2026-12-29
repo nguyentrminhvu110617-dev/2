@@ -38,10 +38,10 @@ for(const q of particles){ctx.globalAlpha=Math.max(0,q.life/18);ctx.fillStyle='#
 // bóng mềm dưới gà
 ctx.fillStyle='#397b9930';ctx.beginPath();ctx.ellipse(chicken.x+3,H-64,22,5,0,0,7);ctx.fill();
 if(!(invincible>0&&Math.floor(frame/5)%2===0))drawChicken(chicken.x,chicken.y);
-rounded(12,12,112,42,13,'#ffffffcc');ctx.fillStyle='#17445a';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ĐIỂM '+score,68,33);ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.fillStyle='#39718a';ctx.fillText('BEST '+best,20,68);
+rounded(12,12,205,42,13,'#ffffffcc');ctx.fillStyle='#17445a';ctx.font='bold 17px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('ĐIỂM '+score,23,33);ctx.fillStyle='#b87910';ctx.fillText('🪙 '+(score*15)+' XU',112,33);ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.fillStyle='#39718a';ctx.fillText('BEST '+best,20,68);
 for(let i=0;i<3;i++){drawHeart(300+i*34,32,.85);if(i>=lives){ctx.strokeStyle='#7b5260';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(288+i*34,16);ctx.lineTo(312+i*34,47);ctx.stroke()}}
 if(!started&&!over){rounded(35,205,350,205,25,'#ffffffed');ctx.shadowColor='#e7a52b66';ctx.shadowBlur=12;ctx.fillStyle='#a85b10';ctx.font='bold 31px system-ui';ctx.fillText('MGV - GÀ BAY',210,245);drawChicken(210,300+Math.sin(frame*.08)*5,1.5);ctx.shadowBlur=0;button(112,345,196,48,'CHẠM ĐỂ BAY')}
-if(over){rounded(30,205,360,220,25,'#ffffffed');ctx.fillStyle='#b33b35';ctx.font='bold 34px system-ui';ctx.fillText('HẾT MẠNG!',210,250);ctx.fillStyle='#17445a';ctx.font='bold 22px system-ui';ctx.fillText('Điểm: '+score+'   Kỷ lục: '+best,210,294);drawChicken(210,330,1.1);button(105,365,210,48,'CHƠI LẠI')}
+if(over){rounded(30,205,360,220,25,'#ffffffed');ctx.fillStyle='#b33b35';ctx.font='bold 34px system-ui';ctx.fillText('HẾT MẠNG!',210,250);ctx.fillStyle='#17445a';ctx.font='bold 22px system-ui';ctx.fillText('Điểm: '+score+'   Xu nhận: '+(score*15),210,294);ctx.font='bold 14px system-ui';ctx.fillStyle='#39718a';ctx.fillText('1 điểm = 15 xu  •  Kỷ lục: '+best,210,318);drawChicken(210,330,1.1);button(105,365,210,48,'CHƠI LẠI')}
 ctx.fillStyle='#17445a';ctx.font='bold 15px system-ui';ctx.fillText('CHẠM ĐỂ BAY LÊN  •  THẢ TAY ĐỂ RƠI',210,590)
 }
 function hit(){if(chicken.y-chicken.r<0||chicken.y+chicken.r>H-55)return true;for(const p of pipes){if(chicken.x+chicken.r>p.x&&chicken.x-chicken.r<p.x+58&&(chicken.y-chicken.r<p.top||chicken.y+chicken.r>p.bottom))return true}return false}

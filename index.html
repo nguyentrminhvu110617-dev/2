@@ -5,36 +5,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MGV - GÀ BAY</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#8bdcff,#e7f9ff);font-family:system-ui,sans-serif;color:#263238;touch-action:manipulation}
-main{width:min(94vw,420px);text-align:center}h1{margin:10px 0;color:#9b4d00}#game{width:100%;height:auto;display:block;border:4px solid #fff;border-radius:18px;box-shadow:0 8px 24px #38718a55;background:#9be5ff;touch-action:none}
-p{margin:8px;font-weight:600}.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{border:0;border-radius:14px;padding:13px 24px;font-size:18px;font-weight:800;background:#ffca28;color:#563600;box-shadow:0 4px 0 #d99a00}button:active{transform:translateY(3px);box-shadow:0 1px 0 #d99a00}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#b9edff;font-family:system-ui,sans-serif;touch-action:none}
+body{display:grid;place-items:center;min-height:100vh}
+main{width:min(96vw,440px);padding:8px}
+canvas{display:block;width:100%;height:auto;border:5px solid white;border-radius:22px;box-shadow:0 8px 25px #397b9955;touch-action:none}
 </style>
 </head>
-<body><main>
-<h1>🐔 MGV - GÀ BAY</h1>
-<canvas id="game" width="400" height="550" aria-label="Trò chơi Gà Bay"></canvas>
-<p id="status">Chạm màn hình hoặc nhấn BAY để bắt đầu!</p>
-<div class="controls"><button id="fly">🐔 BAY!</button><button id="restart">↻ Chơi lại</button></div>
-<p>Chạm / nhấn phím Space để giúp gà bay qua các ống!</p>
-</main>
+<body><main><canvas id="game" width="420" height="620" aria-label="MGV Gà Bay - trò chơi vẽ bằng Canvas"></canvas></main>
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const statusText=document.getElementById('status'),W=canvas.width,H=canvas.height;
-let chicken,pipes,score,best=0,started=false,over=false,frame=0,lives=3;
-function reset(){chicken={x:92,y:245,vy:0,r:16};pipes=[];score=0;frame=0;lives=3;started=false;over=false;statusText.textContent='Chạm màn hình hoặc nhấn BAY để bắt đầu!';draw()}
-function flap(){if(over){reset();started=true;chicken.vy=-6.5;return}if(!started)started=true;chicken.vy=-6.5}
-function addPipe(){let gap=150,top=55+Math.random()*230;pipes.push({x:W+10,top,bottom:top+gap,passed:false})}
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=420,H=620;
+let chicken,pipes,score,best=0,lives,started,over,frame,invincible;
+function reset(){chicken={x:105,y:285,vy:0,r:16};pipes=[];score=0;lives=3;started=false;over=false;frame=0;invincible=0;draw()}
+function flap(){if(over)return;if(!started)started=true;chicken.vy=-6.7}
+function addPipe(){let top=65+Math.random()*235;pipes.push({x:W+15,top,bottom:top+158,passed:false})}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function button(x,y,w,h,label){rounded(x,y+5,w,h,16,'#c58b19');rounded(x,y,w,h,16,'#ffd34e');ctx.fillStyle='#704400';ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2)}
+function drawHeart(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#f04455';ctx.beginPath();ctx.moveTo(0,9);ctx.bezierCurveTo(-27,-8,-17,-26,0,-14);ctx.bezierCurveTo(17,-26,27,-8,0,9);ctx.fill();ctx.restore()}
+function drawChicken(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ctx.fillStyle='#e9a51a';ctx.fillRect(-8,13,4,12);ctx.fillRect(5,13,4,12);
+ctx.fillStyle='#ffc928';ctx.beginPath();ctx.ellipse(0,0,22,17,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#f39a19';ctx.beginPath();ctx.ellipse(-8,3,10,7,-.4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#f39a19';ctx.beginPath();ctx.moveTo(17,-4);ctx.lineTo(32,1);ctx.lineTo(17,7);ctx.fill();
+ctx.fillStyle='#e84d45';ctx.beginPath();ctx.arc(-5,-17,7,0,7);ctx.arc(4,-18,7,0,7);ctx.fill();
+ctx.fillStyle='white';ctx.beginPath();ctx.arc(10,-7,5,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(12,-7,2,0,7);ctx.fill();ctx.restore()}
+function drawPipe(p){ctx.fillStyle='#249d50';ctx.fillRect(p.x,0,58,p.top);ctx.fillRect(p.x-6,p.top-20,70,20);ctx.fillRect(p.x,p.bottom,58,H-p.bottom-55);ctx.fillRect(p.x-6,p.bottom,70,20);ctx.fillStyle='#58d879';ctx.fillRect(p.x+7,0,8,p.top-20);ctx.fillRect(p.x+7,p.bottom+20,8,H-p.bottom-75)}
 function draw(){
-ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#76d7ff');sky.addColorStop(1,'#d7f7ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#fff';for(let i=0;i<4;i++){let x=(i*125+30-(frame*.35)%500+500)%500;ctx.beginPath();ctx.arc(x,90+i%2*55,18,0,7);ctx.arc(x+20,85+i%2*55,24,0,7);ctx.arc(x+45,94+i%2*55,17,0,7);ctx.fill()}
-ctx.fillStyle='#7bc96f';ctx.fillRect(0,H-38,W,38);ctx.fillStyle='#4b9c42';ctx.fillRect(0,H-38,W,6);
-for(const p of pipes){ctx.fillStyle='#32ad54';ctx.fillRect(p.x,0,54,p.top);ctx.fillRect(p.x-5,p.top-18,64,18);ctx.fillRect(p.x,p.bottom,54,H-p.bottom-38);ctx.fillRect(p.x-5,p.bottom,64,18)}
-ctx.save();ctx.translate(chicken.x,chicken.y);ctx.rotate(Math.max(-.45,Math.min(.8,chicken.vy*.06)));ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.ellipse(0,0,19,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f39c12';ctx.beginPath();ctx.moveTo(15,-3);ctx.lineTo(29,2);ctx.lineTo(15,7);ctx.fill();ctx.fillStyle='#e74c3c';ctx.beginPath();ctx.arc(-5,-15,6,0,Math.PI*2);ctx.arc(2,-17,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8,-6,5,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(10,-6,2,0,7);ctx.fill();ctx.fillStyle='#e89b18';ctx.fillRect(-8,12,3,9);ctx.fillRect(2,12,3,9);ctx.restore();
-ctx.fillStyle='#17445a';ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.fillText(score,W/2,48);ctx.textAlign='left';ctx.font='bold 22px system-ui';ctx.fillStyle='#e53935';ctx.fillText('❤️'.repeat(lives),12,32);
-if(!started&&!over){ctx.fillStyle='#16445a';ctx.font='bold 22px system-ui';ctx.fillText('SẴN SÀNG BAY CHƯA?',W/2,280)}
-if(over){ctx.fillStyle='#17394a';ctx.fillRect(45,205,310,125);ctx.fillStyle='white';ctx.font='bold 28px system-ui';ctx.fillText('GAME OVER!',W/2,250);ctx.font='bold 20px system-ui';ctx.fillText('Điểm: '+score+'  |  Kỷ lục: '+best,W/2,290)}
+let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65cfff');sky.addColorStop(1,'#e3faff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+for(let i=0;i<5;i++){let x=(i*115+25-frame*.35%575+575)%575,y=105+(i%3)*65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+20,y-7,24,0,7);ctx.arc(x+45,y,17,0,7);ctx.fill()}
+ctx.fillStyle='#86cf69';ctx.fillRect(0,H-55,W,55);ctx.fillStyle='#4caa50';ctx.fillRect(0,H-55,W,8);
+for(const p of pipes)drawPipe(p);
+if(!(invincible>0&&Math.floor(frame/5)%2===0))drawChicken(chicken.x,chicken.y);
+rounded(12,12,112,42,13,'#ffffffcc');ctx.fillStyle='#17445a';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ĐIỂM '+score,68,33);
+for(let i=0;i<3;i++){drawHeart(300+i*34,32,.85);if(i>=lives){ctx.strokeStyle='#7b5260';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(288+i*34,16);ctx.lineTo(312+i*34,47);ctx.stroke()}}
+if(!started&&!over){rounded(35,205,350,205,25,'#ffffffdf');ctx.fillStyle='#a85b10';ctx.font='bold 31px system-ui';ctx.fillText('MGV - GÀ BAY',210,245);drawChicken(210,300,1.5);button(112,345,196,48,'CHẠM ĐỂ BAY')}
+if(over){rounded(30,205,360,220,25,'#ffffffed');ctx.fillStyle='#b33b35';ctx.font='bold 34px system-ui';ctx.fillText('HẾT MẠNG!',210,250);ctx.fillStyle='#17445a';ctx.font='bold 22px system-ui';ctx.fillText('Điểm: '+score+'   Kỷ lục: '+best,210,294);drawChicken(210,330,1.1);button(105,365,210,48,'CHƠI LẠI')}
+ctx.fillStyle='#17445a';ctx.font='bold 15px system-ui';ctx.fillText('CHẠM MÀN HÌNH / SPACE ĐỂ BAY',210,590)
 }
-function hit(){if(chicken.y-chicken.r<0||chicken.y+chicken.r>H-38)return true;for(const p of pipes){if(chicken.x+chicken.r>p.x&&chicken.x-chicken.r<p.x+54&&(chicken.y-chicken.r<p.top||chicken.y+chicken.r>p.bottom))return true}return false}
-function loop(){requestAnimationFrame(loop);if(started&&!over){frame++;chicken.vy+=.34;chicken.y+=chicken.vy;if(frame%95===1)addPipe();for(const p of pipes){p.x-=2.6;if(!p.passed&&p.x+54<chicken.x){p.passed=true;score++;best=Math.max(best,score)}}pipes=pipes.filter(p=>p.x>-70);if(hit()){lives--;if(lives<=0){over=true;statusText.textContent='Hết 3 mạng! Nhấn Chơi lại để thử tiếp nhé.'}else{chicken.y=245;chicken.vy=0;pipes=[];frame=0;statusText.textContent='Mất 1 mạng! Còn '+lives+' mạng ❤️';}}}draw()}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap()});document.getElementById('fly').addEventListener('click',flap);document.getElementById('restart').addEventListener('click',reset);window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});reset();loop();
+function hit(){if(chicken.y-chicken.r<0||chicken.y+chicken.r>H-55)return true;for(const p of pipes){if(chicken.x+chicken.r>p.x&&chicken.x-chicken.r<p.x+58&&(chicken.y-chicken.r<p.top||chicken.y+chicken.r>p.bottom))return true}return false}
+function loop(){requestAnimationFrame(loop);if(started&&!over){frame++;chicken.vy+=.34;chicken.y+=chicken.vy;if(frame%100===1)addPipe();for(const p of pipes){p.x-=2.7;if(!p.passed&&p.x+58<chicken.x){p.passed=true;score++;best=Math.max(best,score)}}pipes=pipes.filter(p=>p.x>-80);if(invincible>0)invincible--;if(hit()&&invincible===0){lives--;if(lives<=0)over=true;else{chicken.y=285;chicken.vy=0;pipes=[];frame=0;invincible=75}}}draw()}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(over){if(x>75&&x<345&&y>350&&y<430)reset();return}if(!started){flap();return}flap()});
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(over)reset();else flap()}});
+reset();loop();
 </script></body></html>
